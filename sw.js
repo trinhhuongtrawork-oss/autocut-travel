@@ -1,5 +1,5 @@
 // Service worker: lưu app, thư viện AI và font để dùng offline.
-const V = 'autocut-v3', CDN = 'autocut-cdn';
+const V = 'autocut-v4', CDN = 'autocut-cdn';
 const SHELL = ['./', './index.html', './san-pham.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
