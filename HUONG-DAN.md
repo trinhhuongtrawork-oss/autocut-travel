@@ -13,6 +13,16 @@ Lần đầu tiên app tải bộ AI nhận diện cảnh, khoảng 85 MB. Từ 
 - **🔀 Phương án khác**: giữ nguyên trình tự nhưng chọn đoạn khác, mở đầu khác và tông màu khác.
 - **⚙️ Tùy chỉnh**: địa điểm (hiện chữ to ở đầu), dòng kết, độ dài 20–30 giây, tông màu, nhịp cắt, khung hình. App nhớ các tùy chỉnh cho lần sau.
 
+## ✏️ Chữ & font
+Mở mục **✏️ Chữ & font** trong app. Khung xem trước bên dưới cập nhật ngay khi bạn chỉnh.
+- **Sửa chữ**: địa điểm, tiêu đề mở đầu, dòng ngày, dòng kết, và chữ của từng giai đoạn (ví dụ đổi "Ăn gì đây 🍜" thành "Ăn sập Đà Lạt 🍜").
+- **Chữ riêng từng cảnh**: gõ vào ô ✏️ dưới mỗi clip. Chữ đó hiện suốt cảnh của clip.
+- **Ẩn/hiện**: tiêu đề, ngày, chữ giai đoạn, chữ từng cảnh, chữ góc 📍, dòng kết.
+- **16 font tiếng Việt**: hiện đại (Be Vietnam Pro, Montserrat, Lexend, Nunito, Quicksand), đậm (Anton, Oswald, Bungee, Baloo 2, Paytone One), viết tay (Dancing Script, Pacifico, Patrick Hand, Lobster), cổ điển (Playfair Display, Lora). Chọn 1 font cho tiêu đề và dòng kết, 1 font cho chữ phụ.
+- **Màu, cỡ, vị trí**: bảng 8 màu, thanh chỉnh cỡ cho từng loại chữ, chọn vị trí tiêu đề (trên/giữa/dưới) và vị trí chữ giai đoạn.
+- **Hiệu ứng chữ**: hiện dần + trượt, gõ từng chữ, bật nảy theo nhịp nhạc, nền nhãn dán.
+- Sửa xong bấm **🎬 Dựng lại**. Nút **↺** đưa chữ và font về mặc định. App nhớ lựa chọn cho lần sau.
+
 ## App tự động làm gì
 - **Xếp theo hành trình**: Rời nhà → Lên xe → Di chuyển → Ven đường → Tới nơi → Nhận phòng. Sau đó các cảnh đi chơi, ăn uống, ngắm cảnh và phố khuya được xếp theo giờ quay từ sáng đến tối. Giai đoạn nào không có clip thì bỏ qua. Chuyến đi nhiều ngày được gộp thành một ngày mẫu.
 - **Chọn cảnh đẹp**: ưu tiên cảnh nét, đủ sáng, người quay lưng hoặc mặt sáng đẹp. Tránh cảnh rung, tối, mặt thiếu sáng.
