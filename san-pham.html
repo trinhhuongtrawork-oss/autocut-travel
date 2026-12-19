@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Baloo+2:wght@700;800&family=Montserrat:wght@500;600;700&display=swap">
+<title>AutoCut Sản phẩm</title>
+<style>
+:root{--bg:#0f1115;--panel:#181b22;--line:#2a2f3a;--txt:#e8eaf0;--mut:#9aa3b2;--acc:#ff4d8d}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:env(safe-area-inset-bottom)}
+header{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header p{margin:0;color:var(--mut)}
+.modes{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.modes a{padding:6px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:600}
+.modes a.on{background:var(--acc);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:20px;padding:16px 20px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.stage{position:static!important}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop b{display:block;color:var(--txt);font-size:16px;margin-bottom:4px}
+body.over .drop{border-color:var(--acc);background:#ff4d8d12}
+.pick{display:flex;gap:8px;margin-top:10px}
+.pick button{flex:1}
+.files{margin-top:8px;color:var(--mut);font-size:13px}
+.files b{color:var(--txt)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+input[type=text],select,textarea{width:100%;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--txt);font:inherit}
+textarea{resize:vertical}
+input[type=range]{width:100%}
+.hl3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:620px){.hl3{grid-template-columns:1fr}}
+.src{font-size:11px;padding:1px 6px;border-radius:6px;background:#2a2f3a;color:var(--mut);margin-left:4px}
+.src.ok{background:#1f3b2a;color:#7ee2a8}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.clip{background:#000;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.clip.off{opacity:.4}
+.clip.use{border-color:var(--acc)}
+.clip .th{aspect-ratio:3/4;width:100%;object-fit:cover;display:block;background:#111}
+.clip .tm{position:absolute;top:4px;left:4px;background:#000b;border-radius:6px;font-size:11px;padding:0 5px}
+.clip .st{position:absolute;top:4px;right:4px;background:var(--acc);border-radius:6px;font-size:11px;padding:0 5px}
+.clip .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background:#0009;text-align:center;padding:6px}
+.clip select{border:0;border-radius:0;background:#14171d;font-size:12px;padding:6px 4px}
+.seg{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.seg:first-child{border-top:0}
+.seg img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:#111}
+.seg .meta{font-size:12px;color:var(--mut);margin-bottom:4px}
+.seg .meta b{color:var(--txt)}
+.seg textarea{padding:6px 8px;font-size:13px;min-height:34px}
+.seg .tools{display:flex;flex-direction:column;gap:4px}
+.seg .tools button{border:0;background:#2a2f3a;color:var(--txt);border-radius:6px;cursor:pointer;padding:4px 8px;font-size:13px}
+.seg .tools button:hover{background:#384050}
+.seg.on{background:#ff4d8d10}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button.btn{flex:1;min-width:120px;padding:11px;border:0;border-radius:10px;background:#2a2f3a;color:var(--txt);font-weight:600;font-size:14px;cursor:pointer}
+button.btn.pri{background:var(--acc);color:#fff}
+button.btn.go{background:#2ea043;color:#fff}
+button.btn:disabled{opacity:.45;cursor:default}
+#status{margin-top:10px;color:var(--mut);min-height:1.5em;white-space:pre-line;font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.stage{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:10px}
+#cv,#out{width:100%;max-height:80vh;object-fit:contain;background:#000;border-radius:12px;aspect-ratio:9/16}
+.dl{display:flex;gap:10px;width:100%}
+.dl a,.dl button{flex:1;text-align:center;padding:11px;background:#2ea043;color:#fff;border:0;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;cursor:pointer}
+.dl button{background:#2a2f3a}
+.hidden{display:none!important}
+.hint{color:var(--mut);font-size:12px;margin-top:6px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid #fff3;cursor:pointer;padding:0}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.sw .auto{width:auto;border-radius:13px;padding:0 9px;background:#2a2f3a;color:var(--txt);font-size:12px}
+#post{min-height:150px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <nav class="modes"><a href="./">✈️ Du lịch</a><a class="on" href="san-pham.html">🛍️ Sản phẩm</a></nav>
+  <p>Thả video sản phẩm, app tự chọn cảnh đẹp, cắt theo beat nhạc và viết phụ đề giới thiệu.</p>
+</header>
+<main>
+<section>
+  <div class="card">
+    <div class="drop" id="drop"><b>Kéo thả cả thư mục hoặc các file vào đây</b>Video, ảnh sản phẩm, 1 file nhạc (MP3/M4A), file giới thiệu nếu có (PDF, Word, TXT, ảnh chụp)</div>
+    <div class="pick"><button class="btn" id="pickDir">📁 Chọn thư mục</button><button class="btn" id="pickFiles">🎞️ Chọn file</button></div>
+    <input type="file" id="fileIn" multiple hidden accept="video/*,image/*,audio/*,.pdf,.docx,.txt,.md">
+    <input type="file" id="dirIn" webkitdirectory multiple hidden>
+    <div class="files" id="music"></div>
+    <div class="files" id="briefList"></div>
+  </div>
+
+  <div class="card">
+    <h3>📦 Thông tin sản phẩm</h3>
+    <div class="grid2">
+      <div><label>Tên sản phẩm <span class="src" id="srcName"></span></label><input type="text" id="pName" placeholder="App tự đọc từ bao bì"></div>
+      <div><label>Giá & ưu đãi <span class="src" id="srcPrice"></span></label><input type="text" id="pPrice" placeholder="VD: 199K · tặng kèm mini size"></div>
+    </div>
+    <label>3 điểm nổi bật <span class="src" id="srcH"></span></label>
+    <div class="hl3"><input type="text" id="pH1" placeholder="Điểm 1"><input type="text" id="pH2" placeholder="Điểm 2"><input type="text" id="pH3" placeholder="Điểm 3"></div>
+    <div class="hint" id="infoHint">App tự điền từ chữ trên bao bì trong video và từ file giới thiệu (nếu có). Bạn chỉ cần sửa chỗ sai hoặc thêm giá. Ô để trống thì video bỏ phần đó.</div>
+  </div>
+
+  <div class="card">
+    <label style="margin-top:0">Thời lượng: <b id="durVal">30</b> giây</label>
+    <input type="range" id="dur" min="20" max="60" step="1" value="30">
+    <div class="grid2">
+      <div><label>Ngành hàng</label><select id="niche">
+        <option value="auto">Tự nhận diện</option><option value="cos">💄 Mỹ phẩm, skincare</option><option value="food">🍜 Đồ ăn, thực phẩm</option><option value="baby">🍼 Mẹ và bé</option></select></div>
+      <div><label>Giọng văn phụ đề</label><select id="tone">
+        <option value="tre">🔥 Trẻ trung, bắt trend</option><option value="review">💬 Review chân thật</option><option value="sang">🤍 Sang trọng, tối giản</option></select></div>
+      <div><label>Nền ô chữ</label><select id="box">
+        <option value="brand">Màu thương hiệu</option><option value="white">Trắng</option><option value="dark">Đen mờ</option></select></div>
+      <div><label>Màu thương hiệu</label><div class="sw" id="brandSw"></div><input type="hidden" id="brandPick" value=""></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎞️ Cảnh quay</h3>
+    <div class="clips" id="shots"></div>
+    <div class="hint" id="shotHint">Mỗi cảnh có nhãn do AI đoán. Bấm nhãn để sửa, chọn ⬅️ Trước / ➡️ Sau cho cảnh so sánh, hoặc 🚫 Bỏ để loại cảnh. Viền hồng là cảnh đang dùng trong video.</div>
+  </div>
+
+  <div class="card">
+    <h3>✂️ Dòng thời gian</h3>
+    <div id="timeline"><div class="hint">Chưa có bản dựng.</div></div>
+    <div class="actions">
+      <button class="btn pri" id="play" disabled>▶ Xem lại</button>
+      <button class="btn" id="variant" disabled>🔀 Phương án khác</button>
+      <button class="btn go" id="export" disabled>⬇️ Xuất video</button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="status">Chưa có video nào.</div>
+  </div>
+
+  <div class="card">
+    <h3>📝 Caption đăng bài</h3>
+    <textarea id="post" placeholder="Caption và hashtag sẽ hiện ở đây sau khi dựng."></textarea>
+    <div class="actions"><button class="btn" id="copyPost">📋 Copy caption</button></div>
+  </div>
+</section>
+
+<section class="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <video id="out" class="hidden" controls playsinline></video>
+  <div class="dl hidden" id="dlRow"><a id="dl">⬇️ Tải video</a><button id="share" class="hidden">📤 Chia sẻ</button></div>
+</section>
+</main>
+
+<script type="module">
+/* ================= Cấu hình ================= */
+const MID = 'Xenova/clip-vit-base-patch32';
+const TJS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+const TESS_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
+const PDF_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const EMB = {"unbox":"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","closeup":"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","hold":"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","talk":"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","texture":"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","apply":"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","result":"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","before":"/wcBA/j/+/UHCAH3/vgB/wwGBAYCBPv4AAXwDvb9DvP+9/sL/AL3BAAB7QwJBQ4G+gP89gr/+/77Bgz9FPgFBAH6DgkD/P4A/gT8B/UFBv8EAQj5AfoKAwQA+gfkEwMABAYJBgsSCP366wQE6An17AMC/P8KCvr1/vn/APvu+/IBDwQN+3/+AvUB+/v4+vb9/Ar97wD6/AgGDPj4Bvv6AfX58PH/B/0MCfsF+v78+AD+CQT4+foDBfP7Bff6BwkDBf4M9wD5BQAAAPMP/f796//9BgUH/Qn1Bv8HAQcG9fMD/gD2BfL/BAMHAwH+/AANBwcGCADzCQH+7QkCCOn4BfsIAA0B9wX6Cv8K/wvy7P/3Avn1/AMC+wv8BgUMCfUB//YC/QIG+fT5+/4BCP/xCAMIAPwHC/0HfwYAAQX5/vn9CwDy//wDBQHs/hAB8vsBBvoDCQH4AwYK/QD+/fMC+wQB//z//gQDBvkA+gD2+vcEDQP0APYGAP/56gT6+gz7AQkIA/QCAPD/8gQCDhH5Eg0J/gAMA//7Cv4GBQD+9fn8/gD7Afn89Abv+g79AP79AAX37gwAAfr86wL9/QP4AAz4BwID/vsD/AgB+AUHBwr9+fzz/wH5BP8GCPb7AvkJBQL+8wb/Bvv3DAYL+hwC+Az/8/8K9fgIFAT4+/YEAfUB+AX8+vkI9gYA9gD+/QUBCAICBvwC9voBA/8M9fEKAQP7/wT6/PYB/QL+AwMC/gUEAQH9AAb//wIACP0H/QP6AwEHAwX9/gEABPz98gUEBQj8BPwB+wr7///6BOQO/v76BAcG/QMIBAH4BP78BvkLBfv9+QD8AfT+//3zAvcB+/sDCgYBfwEFAwf6Avr7/fv9B/wABf8AAwAFBfkGB/z7/QD9+QUI/QQF+gn3AgD6/woCAAAA/fwA+gIG+v79AQUF/gr9//4AAvz/9wz5AgL/APsIB/v6BP7+BQsGBQL+B/4D+wIC/AEA+v0ECvz7AwEBCwEE/vYGAAL4BQP+9QT+BQX8Av4C/wQIAf8BBfwAAQEB/vwF/wD9B/r/BgT7+gEC/QQGBP4B+vwF/v4E+wAAAw4C/AEBAQd//QgEBvH7+PgLAAD5Af8IBdL+AQP6Bf0L+f0E9/r//wD8APz/+AL1/wMB+AX9AgkH+f75/Pv6+AEPBf4A+gADAQj9//r5BAYDB/8HAwD/9//9AQQBBv8LAQX/AwMC+/8A/QEGBwT9+QQFBP3+/vn3Afn7BfX///gAAv/+Af4I+Ab2AQL+/PwBCf4LCQT/+wD7BgEA/P8FA//+/AIAAvgB/gb9AgIC9Qv++Pr+/wYF/vIEAwD5CgP5/P78//38AP4KAvUC/Q3/Afv+Af/+/f7nBgH89v39Av8QAAAG/wX6/AcI+gkC+g39/wL6C/4G+Aj8/vkDBf0IAPsB+vsKBAYABfoNAA76/PX3/gcAA//6+/8FAwT3AQH//AYG9PwBBwUA/v384gkOBAcJAgEFBgP+9fcBAvsF/ff/Av/8AwgD/QDzAvz9+gL0/gwFAAB/AAr6/v4CAv/3BPkK+Pv6+vT8AQ/99woCAgL9APX5+AL5AgYABvv3APr5AgEC/vz3AQD/AAj+AQAF/AkADfYBAv/2/gT4EvcAAvkI/AcFB/wF+wT/CgAEAvj5Bvr++gX5AQAJ/AAA//8EAP8H/wb9+Qb6//H++gL19QED/gEMAfoD+gf5AwMH/PH8/QgA9P0EBP4F/wcAAgP7Afn4AAYJCP///gH/AAIA9gkFBvn9AwUFB38C/f4D+vn9/xIB+fr+AgIB1v8MAvkCCP78/QP6/wMC+v0FAQL+/AAC/AT6+P8ACQP2+gUF9Pv4/woC9f70AwIABfP8/vkJ/AEF/wr+/wH5+fsE/ggI9w8LD/4EBfsD+wQECPkE///7AgMHAAb3A/kD+PwF/wD/BP0EA/cFBAcB+e4C9gP89/4I9gQIBfn7AvsCA/3/AgYE/foA9/3/9wAABAcCAgL9AgP5APj/AgH7/wQDB/cTAfYF+fgEC/j9CAcE/v78Avf4/vkG/PwAAOoJAf//+AL9/Qb+/wIDBwMFCgH5BPX6Cvj+/PgJ/f39APwC9gIGCgAD+//48wcEBf3//f4EEfoDAgH5AwUBAQf6BgX4BfcHB/wCBAf7/v4EAwr/Bf/fDf4EAAUKAAD+CgD7/wYB8/v7BQMB//sJCf/7/P//+Aj8BP0BBv8GAX/5AwEHAQT7/vf//wL99QP4Bf0HAP8BAQX/A/0C/AMABf8DCvoC+AAB+AEBCAr7AQIE/f78Cf37BAb6BAIL/QL9AP//APsD+QUBAAj1Cv///wP7Af8GAgAIAfgA/wb8CPX7/Pv8/AUC/AAH/QUCAP71/gIA/QMGCfz7/wMBAAEAAwT+CQIDAwb7+AD6A//7AQAD/Qb6CgUFAAMF/vYBBv/8+fr3AAIFAf37/AEKAgEHAgQMfwD/Cwn4BwL/Df/0Av0FBgbP/AMJ/AcBAvYDAQD2/v4A/gv7Af7++AQH/QD/AQwABf39CQDzAPv+BQT9AvoC/AEBAQT7+v8AAAcHCfwA+fgE/wYHCQT2CQUJAf7/Afv+Cv0IAgb4/gAFBAABBP//AAT4/woA/Pj3/AcA/wP+Avr99/8B+//9+w4CCgQH/P/9/QoC9vz/Bwf++f73AP79/wQG/vsC/gMDBPj9AAIEBf35BP4J+xIG+wT8+AUB9wIFBwH0/f4E/fU=","after":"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","open":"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","cook":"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","dish":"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","eat":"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","mom":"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","baby":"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","material":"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","n_cos":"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","n_food":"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","n_baby":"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","q_good":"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","q_bad":"AP7/AAP6B+MDBfz//P4BA/8AAQEFAgL6AQABAQABAvf9Af/7+f79Af38Av0BAwEGAAD//AT+Avz//wUBBv77AQQAA/z5AwP+/QD8+v8AAP0ABv0F/QUI/wT/AP3d/gECAP8D+AP5AwIB/ggBA/8FA/78+AL8/QD9APgB/QH9+AP/BP73/38DCP38AwX/A/sEAvsD/fsDAfsCAQEEAgQA/QL/AgH9/wMB/v7+AQEC/v3+AQL+/wAA/wP+Af/++v34CQEGAvv7AQD//P8BAQEE/gAC/P7+BQf7AP8B/f/9/v0H/AH+/gMCAwT8BP4AAP4AAAQCAfsD/wICAf7+//79AQP8BQj/AgH//gP/Afv8/gX7/f8BBQkC/wEBAAUFBAT6/gH/AAT5AgH4+f/8/wADAwAE//kA/f7/f/8BAP7/AwgBA/z+/QAB/QDH/QUABAL+CQMB/AcC/v/3AQP/BPwGBQX/AQT+AgQH/PwDAwQBA/8D+f39BAABA/8C/f4BAv7/Av0BBAEA+/77APwBAP78CAX+BQD/AQH/Bv8DAQIAAwIB/gL6//4D//0EAvkA/v79+fsB//8BBP8C+gICAQAAAAQEBPn+/QAA/v/3/vsHAwL/AvoBAAMGAgD5AAD9AwAAAfMB/wT//P8D/gQDAAMB/Pz/Av8DAvkDBAIA/f38/QP+AgADA/0I5gUB+/8C/wAAAgEBBAUBBf4A/P4B/gEBAf4AAP3//AAB/PoFAwUAAwQA/QL7//8CAAD5AAEC//0CBf7+9/8BAv/+BQACAv4GAQEB/wYAAQb/A/8CAN7//QP+/AL7/voA//7+Af8C//8D//39AwX9AQD89/77BQIABP0GA/v+fwIB/fkDAPz7+wH+AAD7AQAAAAD8AAIBBf8AAf0AAQEBAQD+/gL7AP/7Av8A+v4C/v8A+/oA/fz7//gGBAj//QEA/P0CAgX+BAEBBf0EAvwA/v78AP///v7+BQH9AAEA/v7+Af8BBQIAAv3/BPv9+wQD/QYCAf/9Af0A/gIEBAACBgD7//wA+wH/AwL6AgICAQT8/gYAAAP9Af3//gEEA/8CAPr/APwBAP4CAQL+/QD7/P5/AAEF/v8HCP0IAv/8/wAC/cP/AQAFBvwBAP0BAv4A/QACBAD+AAUAAv/8A/8A/QD+/QMF/wL+/QIDBf8D/P8B/gX4/wIA/wIE/gABAAACAv0C/AED/v0IAwD+AQMA/wADAAH+AQL9AQL/AvwC/wAD+wP+/AP/Av70/gMDAAICAwX9AgD+AAD9BAEFBfz+/wH8+AD//AMCAP8BAf0BAP7///v/AwQB/gb/8AABBPz9AAP5AAP8AAX7AAEAAwL8/wQEAvsB/v3+A//9AQcB/wHmAgQCAgAAAwQG/wT/Af/+/gD//wL/AAv8A/8DAf/+/wIB+/oJAwH/AQD7+QAA/v78Av0CAAcC+vwA/v/5/QX//AAAAP79AP8A/Qb5AP4DBgD7+/4E3gH9BP38BAIC/wX++v4B/AAEAQD+//7//wMC/vn2/fgA//0C/wf+/AB/AwT5+f/+/f/4+//9AAD/A/r6Bfz+/QgC+v0BAAAA+AAA/wH6BPz8AAL9/gL+//79/P/+/gEC//sAAgkDC/z/AAD+AAAAB/8AAAH9AP7+AQQCAP7+AQACAf4CAvoA/wAAAQP+/v/+Afj9AQH+AQH5+wP/AQAD+wD7/v//Af4GAP4C/v8B/wb++fwB/gP8AQEG/wAEAQQCBv4A//76AP8L/wMC+P3+/v/9/AMBBgP6//8BAH8B/AT9/QEF/gYBAvz8Af0BwwEC/gEC/gUEA/gAAf7+/f4BAvn9/gEB+wMA/gEHAvz7/wH+AAH6/gT//f/+/AIAA/b/BvwEAvwC+gf8/QT8+/0CAgL9/wYEBAQBB/8D/gECBAABAP/8A/8B9wH/Bv0ABf7/AQAAAPcAAQYB/QL/APgBAAUD/P0DAwr8/vsFAff7/gD8AAX/+gP+//kFAAMB/QID/Af7BwL0AP4A+vgF/v4DBf8CAPr9AgEGAf/6AQcBBAH9AP/9AP8CA/z7Aeb9BAH//gP5/Pr/AP///wME//7///0CCP/7Afv7BgEBAf/7AQMFAAYCAAP+/gMD///7AAD7AgH2BgABAP3+AwD6/wICBP0G/v37BvwB/ggN/fwBAv7dAvwFAgMA+Qb7BP38/gAGBAP/BAEB/v4GAQX6/Pj//gIA+f7/AfkA/H/9AP79Av7+/foD+/38/vf9Bv0D/PoE/AIBA/3++wH6/gEFAv8CAPv6AAQFBP4C+vz6//z7AAICAAT5Awr+/f76APwEAgIBBAQF+gUCAAb+BwP7/AT6Av8D/wAB/AX9AgICAPoAAQIE+QIC/Qb7Avz/Bf8CAwT8/wECBAH+AgX+Af8B+/z/BPkA+wD/+f8DAAUGAAMCAQYAAgMA//sDAQH7/AH3AAIF+v35BQEA/f37+gL6fwD+BAEAAgX9BAED+/n8BwHF+wQD//37BwQB/fsFBPf/BP4EAAQF/QIB//4BA/0H/P8G/fwDCgEFAQIC/Ab8A/sBAQIAAgH+Af/2AP8B/QL/BP7+//4ICAAFBf8BAfwGAQL+AgMFA/8GAAMDAQIAAQUC/AEGA/75+v3/+v4A/gIB/v//AQL+/gQE/Pv7+gb3A/36/f7/BQD8/fz9/wAAAP7//wf/BfsCA+sF/v/8+PoDBQT+B/4AAwEA/vsFAQL//gcEAPz//AIE//8AAfwD5QUC//39/QEAAP8B/wQBBf78AP7/AQAA+wICAAEA/f/7AP/+AAP+/gD/AAL7AgD/AQH8AAD+/gABAP7//gH/Af0B/f3//wAA/AADAQv+AgECAf/+A97/AAEA/v/6Av4CAP8A/wD/AAEI/P///wID/v8B+v8AAgP/AQECAf0CfwABAPsDAAD/AAH9/P//AAEB//4B/wH/BP0AAv0CAf4CA/7/AP8B/wD/A/3/Af4DA//8AP8B/wD+/f0CAP/8/v8D/wABAwEAAwMBAwICAf/+/gH9+/78AfwB/gL9AQH/A/7+/f0A/QD//v//AQEAAAMC/gMBAAH+Af0BAQEA/wECAQAB/fwB/wD/AP3+AgMAAgH+/wAFAQMABP7+/wEDAfsEAvf9//z+//3+AAYB/v/9//9/AwH+/P39BAEHAAL+AP/9AL78AP8AAv8BAP7//wAA/f//AP8B/wH+AwH/BP8CAQD8/wEH/AH/AgAB/wIB/v8BAAD8AQL//gD/AQEAAP4D/gAC/wQC/v8FAv8E/wL//wEBBAQBAP8BAAD+A/sAAAAB/AP++v7//wD5Af///AABAAL+A/8B//3/Af3+/gH/BP/+/v0E/wICAP7/AgD9AAMBAv3/Af8BAgT/7wP/AQAAAQH+/wMD+v0AAgD+AAH+/wEC/////gEAAA=="};
+
+// Loại cảnh. ni: ngành áp dụng ('*' = mọi ngành, 'x' = chỉ gắn tay / theo tên file)
+const TYPES = {
+  unbox:   { e:'📦', n:'Mở hộp',       ni:'*' },
+  closeup: { e:'🧴', n:'Cận sản phẩm', ni:'*' },
+  hold:    { e:'🤳', n:'Cầm trên tay', ni:'*' },
+  talk:    { e:'🗣️', n:'Nói với cam',  ni:'*' },
+  texture: { e:'💧', n:'Kết cấu',      ni:'cos' },
+  apply:   { e:'💆', n:'Thoa lên da',  ni:'cos' },
+  result:  { e:'✨', n:'Hiệu quả',     ni:'cos' },
+  open:    { e:'✂️', n:'Mở gói',       ni:'food' },
+  cook:    { e:'🍳', n:'Chế biến',     ni:'food' },
+  dish:    { e:'🍲', n:'Cận món',      ni:'food' },
+  eat:     { e:'😋', n:'Ăn thử',       ni:'food' },
+  material:{ e:'🧸', n:'Chất liệu',    ni:'baby' },
+  mom:     { e:'🤱', n:'Mẹ dùng',      ni:'baby' },
+  baby:    { e:'👶', n:'Bé dùng',      ni:'baby' },
+  before:  { e:'⬅️', n:'Trước',        ni:'x' },
+  after:   { e:'➡️', n:'Sau',          ni:'x' },
+};
+const CLS = Object.keys(TYPES).filter(k => TYPES[k].ni !== 'x');
+const NICHES = {
+  cos:  { n:'Mỹ phẩm', cat:'em', accent:'#ff4d8d', order:['unbox','closeup','hold','talk','texture','apply','before','after','result'],
+          hook:['texture','apply','result','closeup','hold'], tags:['#skincare','#reviewmypham','#lamdep','#chamsocda'] },
+  food: { n:'Đồ ăn', cat:'món', accent:'#ff7a1a', order:['unbox','open','closeup','hold','talk','cook','dish','eat'],
+          hook:['dish','eat','cook','closeup','hold'], tags:['#reviewdoan','#anvat','#monngon','#ancungtiktok'] },
+  baby: { n:'Mẹ và bé', cat:'món đồ', accent:'#3d9bff', order:['unbox','closeup','material','hold','talk','mom','baby'],
+          hook:['baby','mom','closeup','hold','material'], tags:['#mebim','#mevabe','#dochobe','#nuoiconkhoahoc'] },
+};
+const FLEX = new Set(['hold', 'talk']);
+const END_PREF = ['hold', 'closeup', 'talk', 'result', 'dish', 'baby'];
+const TONE_FONT = { tre: ['Baloo 2', 800, 0], review: ['Be Vietnam Pro', 700, 0], sang: ['Montserrat', 600, 1.5] };
+const CLEAN = { expo:.02, con:1.04, sat:1.05, temp:0, tint:0, lift:.01, vig:.06, grain:0, sh:[0,0,0], hi:[0,0,0], gain:[1,1,1] };
+const BRAND_PALETTE = ['#ff4d8d', '#e63946', '#ff7a1a', '#f4b400', '#2ec4b6', '#3d9bff', '#7b61ff', '#111111'];
+
+/* ================= Mẫu phụ đề (offline) ================= */
+// {name} tên SP, {Name} viết hoa chữ đầu, {cat} loại SP, {vol} " · 50ml", {b} điểm nổi bật, {price} giá
+const CAP = {
+  hook: {
+    tre: ['Phát hiện chân ái rồi nè 😍', 'Đừng lướt! {Name} đây rồi 👀', 'Lý do mình mê {cat} này 🔥', 'Ai chưa thử {name} là phí lắm á 😭', 'Mê {cat} này thật sự 🥹'],
+    review: ['Review thật {name}', 'Có nên mua {name}?', 'Mình đã thử {name}, đây là cảm nhận', '{Name}: có đáng tiền không?', 'Review {kat} mình đang dùng'],
+    sang: ['{Name}', 'Tinh tế trong từng chi tiết', 'Nâng tầm thói quen mỗi ngày', '{Name}. Đơn giản là đẹp.', 'Lựa chọn của mình'],
+  },
+  intro: {
+    tre: ['Đây là {name} nè ✨', 'Em nó đây: {name} 💕', 'Chính chủ: {name} 👇'],
+    review: ['Sản phẩm: {name}{vol}', 'Hôm nay mình review {name}', '{Name}{vol}'],
+    sang: ['{Name}{vol}', 'Giới thiệu {name}', '{Name}'],
+  },
+  benefit: {
+    tre: ['{B} 😍', '{B} luôn đó nha ✨', 'Điểm cộng: {b} 💯', '{B}, mê thật sự 🥹', '{B} nè 👇'],
+    review: ['{B}', 'Ưu điểm: {b}', 'Mình thích: {b}', '{B} 👍', 'Điểm đáng chú ý: {b}'],
+    sang: ['{B}.', '{B} ✦', '— {B} —', '{B}'],
+  },
+  type: {
+    unbox:   { tre: ['Đập hộp cùng mình nè 📦', 'Hàng về, khui liền 🤩', 'Unbox thôi nào ✂️', 'Xem bên trong có gì nè 👀'],
+               review: ['Mở hộp cùng mình', 'Unbox nhanh nè', 'Bên trong hộp có gì?', 'Mở hộp thực tế'], sang: ['Mở hộp', 'Khoảnh khắc mở hộp', 'Bắt đầu', 'Mở ra'] },
+    closeup: { tre: ['Nhìn xinh xỉu luôn 😍', 'Cận mặt em nó nè 👀', 'Bao bì xinh ghê 💕', 'Zoom cận cho rõ nè 🔍'],
+               review: ['Cận cảnh sản phẩm', 'Nhìn kỹ thiết kế nè', 'Thông tin trên bao bì', 'Cận cảnh bao bì'], sang: ['Cận cảnh', 'Từng chi tiết', 'Thiết kế', 'Tinh giản'] },
+    hold:    { tre: ['Lên tay nè 🤳', 'Em nó đây nè 💕', 'Cầm lên là mê 😍', 'Size thực tế nè ✋'],
+               review: ['Cầm thực tế trên tay', 'Kích thước thật khi cầm', 'Trên tay thực tế', 'Xem kích thước nè'], sang: ['Trên tay', 'Cận cảnh trên tay', 'Vừa vặn', 'Gần hơn'] },
+    talk:    { tre: ['Nghe mình kể nè 🗣️', 'Bí kíp của mình đây 🤫', 'Nói thật nha 🙋‍♀️', 'Mình chia sẻ nè 💬'],
+               review: ['Cảm nhận thật của mình', 'Mình nói thật nha', 'Chia sẻ trải nghiệm', 'Đánh giá của mình'], sang: ['Lời chia sẻ', 'Cảm nhận riêng', 'Câu chuyện', 'Góc nhìn'] },
+    texture: { tre: ['Kết cấu nhìn mê ghê 🤤', 'Swatch cho mọi người xem nè 💧', 'Texture xinh xỉu 💦', 'Nhìn kỹ kết cấu nè 👀'],
+               review: ['Kết cấu thực tế', 'Swatch thực tế', 'Cận kết cấu', 'Độ đặc lỏng thế này'], sang: ['Kết cấu', 'Chạm nhẹ', 'Mềm mại', 'Tan chảy'] },
+    apply:   { tre: ['Thoa nhẹ một lớp là xong ✨', 'Apply lên da nè 💆', 'Dùng thử liền nè 🙌', 'Vỗ nhẹ cho thấm nha 💦'],
+               review: ['Cách mình dùng hằng ngày', 'Thoa thử lên da', 'Mình dùng thế này', 'Thử trực tiếp trên da'], sang: ['Nghi thức mỗi ngày', 'Nhẹ nhàng trên da', 'Chăm sóc', 'Thư thái'] },
+    result:  { tre: ['Thành quả nè ✨', 'Nhìn da mình nè 🥹', 'Ưng cái bụng ghê 🥰', 'Kết quả đây nè 👇'],
+               review: ['Kết quả sau khi dùng', 'Da mình hiện tại', 'Sau khi thoa', 'Kết quả thực tế'], sang: ['Kết quả', 'Rạng rỡ', 'Tự tin', 'Tươi mới'] },
+    open:    { tre: ['Mở gói thôi nào 😋', 'Hóng quá đi 🤤', 'Xé gói liền nè ✂️', 'Bên trong nè 👀'],
+               review: ['Mở gói xem thử', 'Bên trong có gì?', 'Mở gói thực tế', 'Xem bên trong nha'], sang: ['Mở gói', 'Bên trong', 'Bắt đầu', 'Mở ra'] },
+    cook:    { tre: ['Vào bếp cùng mình 🍳', 'Làm liền nè 🔥', 'Chế biến thôi nào 👩‍🍳', 'Nấu nướng nè 🥢'],
+               review: ['Cách mình chế biến', 'Làm theo hướng dẫn trên bao bì', 'Chế biến thực tế', 'Các bước làm'], sang: ['Chuẩn bị', 'Từng bước', 'Chế biến', 'Tỉ mỉ'] },
+    dish:    { tre: ['Nhìn thôi đã thèm 🤤', 'Thành phẩm nè 😍', 'Lên đĩa xinh chưa 🍽️', 'Thơm lừng luôn nè 😋'],
+               review: ['Thành phẩm thực tế', 'Đây là thành phẩm', 'Cận thành phẩm', 'Trình bày thế này'], sang: ['Thành phẩm', 'Thưởng thức', 'Trọn vị', 'Hoàn thiện'] },
+    eat:     { tre: ['Ăn thử nè 😋', 'Một miếng là ghiền 🤤', 'Măm măm nè 🥢', 'Thử liền một miếng 😍'],
+               review: ['Ăn thử và cảm nhận', 'Vị thật sự thế nào?', 'Nếm thử nè', 'Cảm nhận hương vị'], sang: ['Thưởng thức', 'Hương vị', 'Trọn vẹn', 'Tinh tế'] },
+    material:{ tre: ['Cận chất liệu nè 🧸', 'Nhìn kỹ nè 👀', 'Sờ thử nè ✋', 'Chi tiết xinh ghê 💕'],
+               review: ['Chất liệu thực tế', 'Cận cảnh chất liệu', 'Xem kỹ đường may', 'Chất liệu khi chạm'], sang: ['Chất liệu', 'Từng chi tiết', 'Mềm mại', 'Chỉn chu'] },
+    mom:     { tre: ['Mẹ bỉm dùng thử nè 🤱', 'Mẹ nào cũng cần nè 💕', 'Chăm con nhàn tênh 😌', 'Mẹ chia sẻ nè 💬'],
+               review: ['Mẹ dùng thực tế', 'Cách mình dùng cho bé', 'Trải nghiệm của mẹ', 'Mẹ dùng thế này'], sang: ['Chăm con mỗi ngày', 'Dành cho mẹ', 'Yêu thương', 'Dịu dàng'] },
+    baby:    { tre: ['Bé dùng thử nè 👶', 'Bé nhà mình nè 🥰', 'Con thích lắm nè 😍', 'Cục cưng test nè 🍼'],
+               review: ['Bé dùng thực tế', 'Phản ứng của bé', 'Bé dùng thế này', 'Trải nghiệm của bé'], sang: ['Dành cho bé', 'Khoảnh khắc của bé', 'Bình yên', 'Ngọt ngào'] },
+    before:  { tre: ['Trước khi dùng 😢'], review: ['Trước khi dùng'], sang: ['Trước'] },
+    after:   { tre: ['Sau khi dùng {cat} này 😍'], review: ['Sau khi dùng'], sang: ['Sau'] },
+  },
+  filler: {
+    tre: ['Xem kỹ nè 👀', 'Mê từng chi tiết 😍', 'Ưng cái bụng ghê 🥰', 'Nhìn là thích liền 💕', 'Không thể bỏ qua 🔥', 'Chuẩn gu mình luôn ✨', 'Đỉnh thật sự 💯', 'Xem tiếp nha 👇'],
+    review: ['Nhìn kỹ hơn nha', 'Chi tiết thực tế', 'Góc nhìn khác', 'Trải nghiệm thực tế', 'Mình dùng thử nè', 'Xem cận cảnh', 'Thêm một góc nữa', 'Cùng xem tiếp nha'],
+    sang: ['Tinh tế', 'Thanh lịch', 'Tối giản', 'Chỉn chu', 'Nhẹ nhàng', 'Đẳng cấp', 'Thuần khiết', 'Trọn vẹn'],
+  },
+  price: {
+    tre: ['Chỉ {price} thôi á 😱', 'Giá iu: {price} 💸', 'Có {price} thôi nè 🤑'],
+    review: ['Giá: {price}', 'Mức giá: {price}', 'Giá mình mua: {price}'],
+    sang: ['{price}', 'Giá {price}'],
+  },
+  cta: {
+    tre: ['Bấm giỏ hàng săn liền nha 🛒', 'Chốt đơn liền tay nè 🛒', 'Hốt liền kẻo lỡ nha 🛒'],
+    review: ['Link mình để ở giỏ hàng', 'Ai cần thì xem giỏ hàng nha', 'Thông tin chi tiết ở giỏ hàng'],
+    sang: ['Khám phá tại giỏ hàng', 'Có tại giỏ hàng'],
+  },
+  pill: { tre: '🛒 Giỏ hàng góc trái', review: '🛒 Giỏ hàng góc trái', sang: 'Giỏ hàng góc trái' },
+  postCta: { tre: 'Bấm giỏ hàng săn liền nha 🛒', review: 'Link sản phẩm ở giỏ hàng nha 🛒', sang: 'Có tại giỏ hàng 🛒' },
+};
+
+/* ================= Nhận diện thông tin từ chữ ================= */
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const KW = [
+  [/spf\s?(\d{2}\+?)/, m => `Chống nắng SPF ${m[1]}`, 'cos'],
+  [/n?iacinamid/, 'Chứa Niacinamide', 'cos'], [/hyaluronic/, 'Chứa Hyaluronic Acid', 'cos'],
+  [/vitamin\s?c\b/, 'Chứa Vitamin C', 'cos'], [/retinol/, 'Chứa Retinol', 'cos'], [/ceramide/, 'Chứa Ceramide', 'cos'],
+  [/centella|\bcica\b|rau ma/, 'Chiết xuất rau má', 'cos'], [/tea tree|tram tra/, 'Chiết xuất tràm trà', 'cos'],
+  [/\bbha\b|salicylic/, 'Chứa BHA', 'cos'], [/\baha\b|glycolic/, 'Chứa AHA', 'cos'], [/collagen/, 'Bổ sung Collagen', 'cos'],
+  [/hydrat|moistur|duong am|cap am/, 'Cấp ẩm cho da', 'cos'], [/brighten|whiten|sang da|trang da/, 'Hỗ trợ sáng da', 'cos'],
+  [/\bacne\b|blemish|\bmun\b/, 'Hỗ trợ giảm mụn', 'cos'], [/soothing|calming|lam diu/, 'Làm dịu da', 'cos'],
+  [/anti.?aging|wrinkle|firming|lao hoa|nep nhan/, 'Hỗ trợ chống lão hoá', 'cos'],
+  [/sensitive skin|da nhay cam/, 'Dịu nhẹ cho da nhạy cảm', 'cos'], [/fragrance.?free|khong huong lieu/, 'Không hương liệu', 'cos'],
+  [/vegan|thuan chay/, 'Thuần chay', 'cos'], [/dermatolog|da lieu/, 'Đã kiểm nghiệm da liễu', 'cos'],
+  [/waterproof|chong nuoc|khang nuoc/, 'Chống nước', 'cos'], [/organic|huu co/, 'Thành phần hữu cơ', '*'],
+  [/sugar.?free|no sugar|khong duong/, 'Không đường', 'food'], [/it duong|less sugar|low sugar/, 'Ít đường', 'food'],
+  [/khong chat bao quan|no preservative/, 'Không chất bảo quản', 'food'], [/protein/, 'Giàu protein', 'food'],
+  [/\bcay\b|spicy/, 'Vị cay', 'food'], [/\bgion\b|crispy|crunchy/, 'Giòn rụm', 'food'], [/an lien|instant/, 'Ăn liền tiện lợi', 'food'],
+  [/low.?cal|it calo|eat clean/, 'Ít calo', 'food'], [/handmade|thu cong/, 'Làm thủ công', '*'],
+  [/bpa.?free|khong bpa/, 'Không chứa BPA', 'baby'], [/cotton/, 'Chất liệu cotton', 'baby'], [/antibacter|khang khuan/, 'Kháng khuẩn', 'baby'],
+  [/sieu tham|absorb|tham hut/, 'Siêu thấm hút', 'baby'], [/so sinh|newborn/, 'Dùng được cho trẻ sơ sinh', 'baby'],
+  [/(\d{1,2})\s?-\s?(\d{1,2})\s?(thang|months?)/, m => `Cho bé ${m[1]}–${m[2]} tháng`, 'baby'], [/silicone/, 'Chất liệu silicone', 'baby'],
+];
+const CATS = [
+  [/kem chong nang|sunscreen|sun ?cream|sun ?screen|sun ?block/, 'kem chống nắng', 'cos'], [/serum|essence|ampoule/, 'serum', 'cos'],
+  [/toner|nuoc hoa hong/, 'toner', 'cos'], [/sua rua mat|cleanser|cleansing foam|facial foam|face wash/, 'sữa rửa mặt', 'cos'],
+  [/tay trang|micellar|cleansing (water|oil|balm)/, 'tẩy trang', 'cos'], [/mat na|sheet mask|\bmask\b/, 'mặt nạ', 'cos'],
+  [/\bson\b|lipstick|lip tint|lip balm/, 'son', 'cos'], [/cushion|foundation|kem nen/, 'kem nền', 'cos'],
+  [/dau goi|shampoo/, 'dầu gội', 'cos'], [/sua tam|body wash|shower gel/, 'sữa tắm', 'cos'], [/kem duong|\bcream\b|moisturi[sz]er|lotion/, 'kem dưỡng', 'cos'],
+  [/\bmi\b|noodle|ramen/, 'mì', 'food'], [/\bbanh\b|cookie|biscuit|\bcake\b/, 'bánh', 'food'], [/snack|chips|khoai tay/, 'snack', 'food'],
+  [/\btra\b|\btea\b/, 'trà', 'food'], [/ca phe|coffee/, 'cà phê', 'food'], [/\bkeo\b|candy|socola|chocolate/, 'kẹo', 'food'],
+  [/nuoc mam|\bsot\b|sauce|gia vi/, 'gia vị', 'food'], [/\bsua\b|\bmilk\b/, 'sữa', 'food'],
+  [/\bbim\b|ta dan|ta quan|diaper/, 'bỉm', 'baby'], [/binh sua|feeding bottle/, 'bình sữa', 'baby'], [/khan uot|wipes/, 'khăn ướt', 'baby'],
+  [/ty ngam|pacifier/, 'ti giả', 'baby'], [/do choi|\btoy\b/, 'đồ chơi', 'baby'],
+];
+const PRICE_RE = /(\d{1,3}(?:[.,]\d{3})+|\d{2,7})\s?(k|đ|₫|vnđ|vnd|nghìn|ngàn)(?!\p{L})/iu;
+const VOL_RE = /\b(\d{1,4}(?:[.,]\d)?)\s?(ml|g|gr|kg|mg|l|oz|viên|gói|miếng|tờ)\b/i;
+
+/* ================= Trạng thái ================= */
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const status = t => $('#status').textContent = t;
+const progress = p => $('#prog').style.width = (clamp(p) * 100) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const media = [], briefs = [], shots = [];
+const shotPrefs = new Map();   // id → {off, type} do người dùng chỉnh
+const edits = new Map();       // khoá cảnh → phụ đề người dùng sửa
+const auto = {};               // giá trị app tự điền lần trước
+let music = null, variant = 0, P = null, busy = false, again = false, lastUrl = null, niche = 'cos', detected = {}, brandAuto = '';
+const OCR = { lines: [], done: new Set(), w: undefined, texts: [] };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/* ================= Cài đặt ================= */
+const CTRL = ['dur', 'niche', 'tone', 'box', 'brandPick'].map(id => $('#' + id));
+try { const s = JSON.parse(localStorage.getItem('autocut-product') || '{}'); CTRL.forEach(el => { if (s[el.id] != null) el.value = s[el.id]; }); } catch (e) {}
+const saveSettings = () => localStorage.setItem('autocut-product', JSON.stringify(Object.fromEntries(CTRL.map(el => [el.id, el.value]))));
+function opts() {
+  return { T: +$('#dur').value, tone: $('#tone').value, box: $('#box').value, brand: $('#brandPick').value || brandAuto || NICHES[niche].accent };
+}
+function syncUI() {
+  $('#durVal').textContent = $('#dur').value;
+  const cur = $('#brandPick').value;
+  $('#brandSw').innerHTML = `<button class="auto ${cur ? '' : 'on'}" data-c="">Tự động${brandAuto ? ` <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${brandAuto}"></span>` : ''}</button>` +
+    BRAND_PALETTE.map(c => `<button style="background:${c}" class="${cur === c ? 'on' : ''}" data-c="${c}"></button>`).join('');
+}
+$('#brandSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#brandPick').value = b.dataset.c; saveSettings(); syncUI(); };
+syncUI();
+let durTimer = 0;
+$('#dur').oninput = () => { syncUI(); saveSettings(); clearTimeout(durTimer); durTimer = setTimeout(requestRebuild, 450); };
+$('#niche').onchange = () => { saveSettings(); requestRebuild(true); };
+$('#tone').onchange = () => { saveSettings(); if (P) { edits.clear(); assignCaptions(P, opts()); placeCaptions(P); renderTimeline(); genPost(); startPreview(); } };
+$('#box').onchange = () => saveSettings();
+['pName', 'pPrice', 'pH1', 'pH2', 'pH3'].forEach(id => $('#' + id).addEventListener('input', () => {
+  $('#' + ({ pName: 'srcName', pPrice: 'srcPrice' }[id] || 'srcH')).textContent = '✏️ bạn sửa';
+  clearTimeout(infoTimer); infoTimer = setTimeout(() => { if (P) { assignCaptions(P, opts()); placeCaptions(P); renderTimeline(); genPost(); } }, 500);
+}));
+let infoTimer = 0;
+
+/* ================= Nhận file ================= */
+function kindOf(f) {
+  const n = f.name;
+  if (n.startsWith('.')) return null;
+  if (f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp)$/i.test(n)) return 'video';
+  if (f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(n)) return 'image';
+  if (f.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(n)) return 'audio';
+  if (/\.(pdf|docx|txt|md|csv)$/i.test(n) || f.type === 'application/pdf' || f.type === 'text/plain') return 'brief';
+  return null;
+}
+let mid = 0;
+function addFiles(list) {
+  let added = 0;
+  for (const f of list) {
+    const k = kindOf(f); if (!k) continue;
+    if (k === 'audio') { music = { file: f }; added++; continue; }
+    if (k === 'brief') { if (!briefs.some(b => b.name === f.name && b.file.size === f.size)) { briefs.push({ file: f, name: f.name }); added++; } continue; }
+    if (media.some(m => m.name === f.name && m.file.size === f.size)) continue;
+    media.push({ id: 'm' + (++mid), file: f, name: f.name, type: k, url: URL.createObjectURL(f) }); added++;
+  }
+  if (!added) return;
+  renderFiles(); renderShots(); pipeline();
+}
+async function filesFromDrop(dt) {
+  const entries = [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!entries.length) return [...dt.files];
+  const out = [];
+  const walk = async e => {
+    if (e.isFile) { try { out.push(await new Promise((r, j) => e.file(r, j))); } catch (x) {} }
+    else if (e.isDirectory) { const rd = e.createReader(); let b; do { b = await new Promise((r, j) => rd.readEntries(r, j)); for (const x of b) await walk(x); } while (b.length); }
+  };
+  for (const e of entries) await walk(e);
+  return out;
+}
+$('#drop').onclick = () => $('#fileIn').click();
+$('#pickFiles').onclick = () => $('#fileIn').click();
+$('#pickDir').onclick = () => $('#dirIn').click();
+$('#fileIn').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('#dirIn').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+document.addEventListener('drop', async e => { e.preventDefault(); document.body.classList.remove('over'); addFiles(await filesFromDrop(e.dataTransfer)); });
+
+function renderFiles() {
+  $('#music').innerHTML = music ? `🎵 Nhạc: <b>${esc(music.file.name)}</b>${music.info ? ` · ${music.info.bpm} BPM` : ''}` : '🎵 Chưa có nhạc. Thả 1 file MP3/M4A để app cắt theo beat (không có nhạc thì video im lặng).';
+  const bl = briefs.map(b => `📄 <b>${esc(b.name)}</b> · ${b.text == null ? 'đang đọc…' : b.err ? '⚠️ ' + esc(b.err) : `đã đọc ${b.text.split(/\s+/).filter(Boolean).length} chữ`}`);
+  $('#briefList').innerHTML = bl.join('<br>');
+}
+renderFiles();
+
+/* ================= AI nhận diện cảnh (CLIP) ================= */
+const AI = { ready: false, tried: false };
+function decodeEmb() {
+  const out = {};
+  for (const [k, b64] of Object.entries(EMB)) {
+    const bin = atob(b64), q = new Int8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) q[i] = bin.charCodeAt(i) << 24 >> 24;
+    out[k] = [];
+    for (let i = 0; i < q.length; i += 512) {
+      const v = Float32Array.from(q.subarray(i, i + 512)); let s = 0;
+      for (const x of v) s += x * x; s = Math.sqrt(s);
+      out[k].push(v.map(x => x / s));
+    }
+  }
+  return out;
+}
+async function loadAI() {
+  if (AI.tried) return AI.ready;
+  AI.tried = true;
+  try {
+    let T, local = false;
+    try { T = await import('./vendor/transformers.min.js'); local = true; } catch (e) { T = await import(TJS_CDN); }
+    const { env } = T;
+    env.allowLocalModels = true; env.localModelPath = './models/';
+    if (local) env.backends.onnx.wasm.wasmPaths = new URL('./vendor/', location.href).href;
+    try { await caches.open('probe'); } catch (e) { env.useBrowserCache = false; }
+    const prog = p => { if (p.status === 'progress' && p.total > 5e6) { progress(p.loaded / p.total); status(`Đang tải AI nhận diện cảnh (chỉ lần đầu): ${(p.loaded / 1048576).toFixed(0)}/${(p.total / 1048576).toFixed(0)} MB`); } };
+    AI.proc = await T.AutoImageProcessor.from_pretrained(MID, { progress_callback: prog });
+    AI.model = await T.CLIPVisionModelWithProjection.from_pretrained(MID, { dtype: 'q8', progress_callback: prog });
+    AI.RawImage = T.RawImage;
+    AI.txt = decodeEmb();
+    AI.ready = true;
+  } catch (e) { console.warn('AI không khả dụng:', e); }
+  return AI.ready;
+}
+async function clipEmbed(cnv) {
+  const d = cnv.getContext('2d').getImageData(0, 0, cnv.width, cnv.height);
+  const img = new AI.RawImage(d.data, cnv.width, cnv.height, 4).rgb();
+  const { image_embeds } = await AI.model(await AI.proc(img));
+  const e = image_embeds.data; let s = 0;
+  for (const x of e) s += x * x; s = Math.sqrt(s);
+  return Float32Array.from(e, x => x / s);
+}
+function cls(e, k) {
+  let best = -1;
+  for (const t of AI.txt[k]) { let d = 0; for (let i = 0; i < 512; i++) d += t[i] * e[i]; if (d > best) best = d; }
+  return best;
+}
+
+/* ================= Đọc video ================= */
+function loadVideo(url) {
+  return new Promise((res, rej) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.onloadedmetadata = () => res(v);
+    v.onerror = () => rej(new Error('Không đọc được video'));
+  });
+}
+function seek(v, t) {
+  return new Promise(r => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', fin); r(); };
+    v.addEventListener('seeked', fin); setTimeout(fin, 2500); v.currentTime = t;
+  });
+}
+function freeVideo(v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+
+/* ================= Phân tích từng khung hình ================= */
+const GX = 6, GY = 10;
+const hc = document.createElement('canvas'), hx = hc.getContext('2d', { willReadFrequently: true });
+const cc = document.createElement('canvas'), ccx = cc.getContext('2d', { willReadFrequently: true });
+const tc = document.createElement('canvas'), tcx = tc.getContext('2d');
+async function sampleFrame(src, w, h, prev, dt, withClip) {
+  const W = 96, H = Math.max(24, Math.round(96 * h / w)); hc.width = W; hc.height = H;
+  hx.drawImage(src, 0, 0, W, H);
+  const d = hx.getImageData(0, 0, W, H).data, n = W * H, L = new Float32Array(n);
+  let s = 0, sr = 0, sg = 0, sb = 0, nr = 0, ng = 0, nb = 0, nc = 0;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], l = .299 * r + .587 * g + .114 * b;
+    L[j] = l; s += l; sr += r; sg += g; sb += b;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (l > 50 && l < 235 && mx - mn < .07 * mx + 4) { nr += r; ng += g; nb += b; nc++; }
+  }
+  const mean = s / n, mr = sr / n, mg = sg / n, mb = sb / n;
+  let vs = 0; for (let j = 0; j < n; j++) vs += (L[j] - mean) ** 2;
+  const std = Math.sqrt(vs / n);
+  const lapA = new Float32Array(n); let ls = 0, ls2 = 0, ln = 0;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const j = y * W + x, v = 4 * L[j] - L[j - 1] - L[j + 1] - L[j - W] - L[j + W]; lapA[j] = v; ls += v; ls2 += v * v; ln++;
+  }
+  const lap = ls2 / ln - (ls / ln) ** 2;
+  const f = {
+    mean, std, rgb: [mr / 255, mg / 255, mb / 255],
+    sharp: clamp((Math.log10(lap + 1) - 1.3) / 1.6), con: clamp(std / 60),
+    expo: mean < 40 || mean > 225 ? 0 : mean < 70 || mean > 200 ? .5 : 1,
+    neu: nc > n * .06 ? [nr / nc, ng / nc, nb / nc] : null,
+  };
+  // Vùng nổi bật (thường là sản phẩm / mặt người): khác màu nền + nhiều chi tiết, ưu tiên giữa khung
+  const cell = new Float32Array(GX * GY), cnt = new Float32Array(GX * GY);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const j = y * W + x, i = j * 4;
+    const dist = Math.hypot(d[i] - mr, d[i + 1] - mg, d[i + 2] - mb) / 441;
+    const ci = Math.min(GX - 1, Math.floor(x * GX / W)) + GX * Math.min(GY - 1, Math.floor(y * GY / H));
+    cell[ci] += dist + .5 * Math.min(1, Math.abs(lapA[j]) / 64); cnt[ci]++;
+  }
+  let cmax = 1e-6;
+  for (let c = 0; c < cell.length; c++) {
+    const cx = (c % GX + .5) / GX, cy = (Math.floor(c / GX) + .5) / GY;
+    cell[c] = cell[c] / Math.max(1, cnt[c]) * (1 - .35 * Math.min(1, Math.hypot(cx - .5, cy - .5) / .6));
+    cmax = Math.max(cmax, cell[c]);
+  }
+  let wx = 0, wy = 0, ws = 0, big = 0;
+  for (let c = 0; c < cell.length; c++) {
+    cell[c] /= cmax;
+    if (cell[c] > .55) { const w2 = cell[c] ** 2; wx += w2 * (c % GX + .5) / GX; wy += w2 * (Math.floor(c / GX) + .5) / GY; ws += w2; big++; }
+  }
+  f.sal = cell; f.sx = ws ? wx / ws : .5; f.sy = ws ? wy / ws : .5; f.sa = big / cell.length;
+  // Màu chủ đạo trong vùng nổi bật (để làm màu thương hiệu)
+  const hb = new Float32Array(12), hr = new Float32Array(36);
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+    const j = y * W + x, i = j * 4, ci = Math.min(GX - 1, Math.floor(x * GX / W)) + GX * Math.min(GY - 1, Math.floor(y * GY / H));
+    if (cell[ci] < .55) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    if (sat < .35 || mx < 50 || L[j] > 235) continue;
+    let hu = mx === r ? (g - b) / (mx - mn) : mx === g ? 2 + (b - r) / (mx - mn) : 4 + (r - g) / (mx - mn); hu = (hu * 60 + 360) % 360;
+    const k = Math.floor(hu / 30) % 12; hb[k] += sat; hr[k * 3] += r * sat; hr[k * 3 + 1] += g * sat; hr[k * 3 + 2] += b * sat;
+  }
+  let bk = 0; for (let k = 1; k < 12; k++) if (hb[k] > hb[bk]) bk = k;
+  f.bc = hb[bk] > 4 ? { w: hb[bk], rgb: [hr[bk * 3] / hb[bk], hr[bk * 3 + 1] / hb[bk], hr[bk * 3 + 2] / hb[bk]] } : null;
+  // Chuyển động: dò dịch chuyển toàn khung giữa 2 lần lấy mẫu
+  const SW = 32, SH = Math.floor(H / 3), small = new Float32Array(SW * SH);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    let a = 0; for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) a += L[(y * 3 + yy) * W + x * 3 + xx]; small[y * SW + x] = a / 9;
+  }
+  f.small = small; f.mv = [0, 0]; f.res = 0; f.diff = 0;
+  if (prev && prev.length === small.length) {
+    const R = 5; let best = 1e9, bx = 0, by = 0, d0 = 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      let e = 0, c = 0;
+      for (let y = R; y < SH - R; y++) for (let x = R; x < SW - R; x++) { e += Math.abs(small[y * SW + x] - prev[(y + dy) * SW + x + dx]); c++; }
+      e /= c; if (!dx && !dy) d0 = e; if (e < best - 1e-6 || (e <= best + 1e-6 && Math.abs(dx) + Math.abs(dy) < Math.abs(bx) + Math.abs(by))) { best = e; bx = dx; by = dy; }
+    }
+    f.mv = [-bx / SW / dt, -by / SH / dt]; f.res = best / 255; f.diff = d0 / 255;
+  }
+  if (withClip) {
+    tc.width = 150; tc.height = 200; const sc = Math.max(150 / w, 200 / h);
+    tcx.drawImage(src, (150 - w * sc) / 2, (200 - h * sc) / 2, w * sc, h * sc);
+    f.thumb = tc.toDataURL('image/jpeg', .7);
+    if (AI.ready) {
+      if (w < h) { cc.width = 224; cc.height = Math.round(224 * h / w); } else { cc.height = 224; cc.width = Math.round(224 * w / h); }
+      ccx.drawImage(src, 0, 0, cc.width, cc.height);
+      const e = await clipEmbed(cc);
+      f.emb = e; f.sim = CLS.map(k => cls(e, k));
+      f.q = cls(e, 'q_good') - cls(e, 'q_bad');
+      f.nic = [cls(e, 'n_cos'), cls(e, 'n_food'), cls(e, 'n_baby')];
+      f.ba = cls(e, 'before') - cls(e, 'after');
+    }
+  }
+  return f;
+}
+async function analyzeMedia(m, onP) {
+  m.samples = [];
+  if (m.type === 'image') {
+    const img = new Image(); img.src = m.url; await img.decode();
+    m.img = img; m.w = img.naturalWidth; m.h = img.naturalHeight; m.dur = 0;
+    const f = await sampleFrame(img, m.w, m.h, null, 1, true); delete f.small;
+    m.samples.push({ t: 0, ...f, clip: true });
+  } else {
+    const v = await loadVideo(m.url);
+    m.dur = v.duration; m.w = v.videoWidth; m.h = v.videoHeight;
+    if (!isFinite(m.dur) || !m.w) throw new Error('Video lỗi');
+    const rate = m.dur <= 40 ? 4 : m.dur <= 150 ? 3 : 2, dt = 1 / rate;
+    const K = Math.max(2, Math.floor((m.dur - .1) * rate));
+    let prev = null;
+    for (let k = 0; k < K; k++) {
+      const t = Math.min(m.dur - .05, .05 + k * dt);
+      await seek(v, t);
+      const f = await sampleFrame(v, m.w, m.h, prev, dt, k % rate === 0 || k === K - 1);
+      prev = f.small;
+      m.samples.push({ t, ...f, clip: !!f.thumb });
+      onP(.9 * (k + 1) / K);
+    }
+    m.rate = rate;
+    await findEvents(m, v);
+    freeVideo(v);
+    m.samples.forEach(x => delete x.small);
+  }
+  // Lan giá trị AI sang các mẫu không chạy AI
+  const S = m.samples, ci = S.map((x, i) => x.clip ? i : -1).filter(i => i >= 0);
+  S.forEach((x, i) => {
+    if (x.clip) return;
+    const j = ci.reduce((a, b) => Math.abs(b - i) < Math.abs(a - i) ? b : a, ci[0]);
+    const y = S[j]; x.sim = y.sim; x.q = y.q; x.nic = y.nic; x.ba = y.ba; x.near = j;
+  });
+  // Độ rung; mức bị che của từng mẫu (gần thời điểm tay lướt / lia nhanh)
+  m.occEv = m.occEv || []; m.cuts = m.cuts || [];
+  S.forEach((x, i) => {
+    const p = S[i - 1];
+    const jit = p ? Math.hypot(x.mv[0] - p.mv[0], x.mv[1] - p.mv[1]) : 0;
+    x.stable = 1 - clamp(jit / 1.5);
+    x.occ = Math.max(0, ...m.occEv.filter(e => Math.abs(e.t - x.t) < .3).map(e => e.k));
+  });
+  m.ranges = splitShots(m);
+  m.thumb = (S.filter(x => x.thumb).sort((a, b) => (b.q ?? b.sharp) - (a.q ?? a.sharp))[0] || {}).thumb;
+  m.ready = true;
+}
+// Dò điểm chuyển cảnh cứng và khoảnh khắc tay/vật che lướt qua khung (hoặc lia nhanh)
+const mad = (a, b) => { let e = 0; for (let i = 0; i < a.length; i++) e += Math.abs(a[i] - b[i]); return e / a.length / 255; };
+const cover = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 25) n++; return n / a.length; };
+const dcol = (a, b) => Math.abs(a.rgb[0] - b.rgb[0]) + Math.abs(a.rgb[1] - b.rgb[1]) + Math.abs(a.rgb[2] - b.rgb[2]);
+const fdiff = (a, b) => mad(a.small, b.small) + .5 * dcol(a, b);
+function lightFrame(src, w, h) {
+  const W = 96, H = Math.max(24, Math.round(96 * h / w)); hc.width = W; hc.height = H;
+  hx.drawImage(src, 0, 0, W, H);
+  const d = hx.getImageData(0, 0, W, H).data, L = new Float32Array(W * H);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) L[j] = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+  const SW = 32, SH = Math.floor(H / 3), small = new Float32Array(SW * SH);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { let a = 0; for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) a += L[(y * 3 + yy) * W + x * 3 + xx]; small[y * SW + x] = a / 9; }
+  return small;
+}
+async function findEvents(m, v) {
+  const S = m.samples; m.occEv = []; m.cuts = [];
+  const med = a => { const b = [...a].sort((p, q) => p - q); return b[Math.floor(b.length / 2)] || 0; };
+  const mSharp = med(S.map(x => x.sharp));
+  for (let i = 1; i < S.length; i++) {
+    const a = S[i - 1], c = S[i], dPrev = fdiff(a, c);
+    if (dPrev < .07 || (c.res < .045 && dcol(a, c) < .1)) continue;          // thay đổi nhỏ hoặc chỉ là lia máy đều
+    // Nội dung có quay lại như trước trong vòng ~0,8s? → bị che tạm thời (tay lướt)
+    let back = -1;
+    for (let j = i + 1; j < Math.min(S.length, i + 4); j++) if (fdiff(a, S[j]) < Math.min(.06, .5 * dPrev)) { back = j; break; }
+    if (back > 0) {
+      let peak = { t: c.t, d: mad(a.small, c.small), cv: cover(a.small, c.small) };
+      for (let t = a.t + 1 / 15; t < S[back].t; t += 1 / 15) {
+        await seek(v, t); const sm = lightFrame(v, m.w, m.h), d = mad(a.small, sm);
+        if (d > peak.d) peak = { t, d, cv: cover(a.small, sm) };
+      }
+      // chỉ tính là "tay lướt che khung" khi phần lớn khung bị che (không phải tay cử động nhỏ)
+      if (peak.d > .09 && peak.cv > .45) m.occEv.push({ t: peak.t, k: clamp(peak.d / .14) * clamp(peak.cv / .6) });
+      i = back; continue;
+    }
+    // Không quay lại: chuyển cảnh cứng (nếu khung sau ổn định) — lia nhanh thì cũng là điểm cắt đẹp
+    const n = S[i + 1];
+    if (!n || fdiff(c, n) < .6 * dPrev) {
+      m.cuts.push(i);
+      if (c.sharp < .6 * mSharp || Math.hypot(c.mv[0], c.mv[1]) > 1) m.occEv.push({ t: c.t, k: .8 });
+    }
+  }
+}
+// Chia clip thành các cảnh: theo điểm chuyển cảnh cứng, và theo nội dung với clip dài
+function splitShots(m) {
+  const S = m.samples;
+  if (m.type === 'image') return [[0, 1]];
+  const cuts = new Set([0, ...m.cuts]);
+  if (m.dur > 25 && S[0].sim) {
+    const lab = i => { const s = S[i].sim; return s.indexOf(Math.max(...s)); };
+    const ci = S.map((x, i) => x.clip ? i : -1).filter(i => i >= 0);
+    for (let k = 1; k + 1 < ci.length; k++) if (lab(ci[k]) !== lab(ci[k - 1]) && lab(ci[k + 1]) === lab(ci[k]) && cosEmb(S[ci[k]].emb, S[ci[k - 1]].emb) < .88) cuts.add(ci[k]);
+  }
+  const c = [...cuts].sort((a, b) => a - b); c.push(S.length);
+  let r = c.slice(0, -1).map((a, k) => [a, c[k + 1]]);
+  const len = ([a, b]) => (b - a) / (m.rate || 4);
+  for (let k = r.length - 1; k > 0; k--) if (len(r[k]) < 1.2 || len(r[k - 1]) < 1.2) { r[k - 1] = [r[k - 1][0], r[k][1]]; r.splice(k, 1); }
+  return r;
+}
+
+/* ================= Gom cảnh, chấm điểm ================= */
+function finalize() {
+  const ms = media.filter(m => m.ready && !m.failed && !m.brief);
+  const all = ms.flatMap(m => m.samples);
+  const sel = $('#niche').value;
+  if (sel !== 'auto') niche = sel;
+  else {
+    const v = [0, 0, 0]; let c = 0;
+    all.forEach(s => { if (s.clip && s.nic) { s.nic.forEach((x, i) => v[i] += x); c++; } });
+    if (c) v.forEach((x, i) => v[i] = x / c);
+    const hint = nicheHints(); ['cos', 'food', 'baby'].forEach((k, i) => v[i] += Math.min(.03, hint[k] * .006));
+    niche = c || hint.cos + hint.food + hint.baby ? ['cos', 'food', 'baby'][v.indexOf(Math.max(...v))] : 'cos';
+  }
+  const allowed = CLS.filter(k => TYPES[k].ni === '*' || TYPES[k].ni === niche);
+  const ai = allowed.map(k => CLS.indexOf(k));
+  all.forEach(s => {
+    if (!s.sim) { s.p = null; return; }
+    const sims = ai.map(i => s.sim[i]), mx = Math.max(...sims), ex = sims.map(x => Math.exp(100 * (x - mx))), Z = ex.reduce((a, b) => a + b);
+    s.p = Object.fromEntries(allowed.map((k, i) => [k, ex[i] / Z]));
+  });
+  const qs = all.filter(s => s.q != null).map(s => s.q), qmin = Math.min(...qs), qmax = Math.max(...qs);
+  all.forEach(s => {
+    const qn = qs.length && qmax > qmin ? (s.q - qmin) / (qmax - qmin) : .5;
+    const tech = .45 * s.sharp + .25 * s.con + .3 * s.expo;
+    const pp = s.p ? (s.p.closeup || 0) + (s.p.hold || 0) + (s.p.texture || 0) + (s.p.dish || 0) + (s.p.material || 0) : .5;
+    const prom = .5 * clamp(s.sa / .25) + .2 * (1 - clamp(Math.hypot(s.sx - .5, s.sy - .5) / .5)) + .3 * clamp(pp * 1.5);
+    const action = clamp(s.res / .06) * s.stable;
+    s.Q = .32 * tech + .15 * s.stable + .23 * qn + .2 * prom + .1 * action - .5 * s.occ;
+  });
+  shots.length = 0;
+  for (const m of ms) {
+    const fn = ' ' + fold(m.name).replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
+    const baName = / (truoc|before) /.test(fn) ? 'before' : / (sau|after) /.test(fn) ? 'after' : null;
+    m.ranges.forEach(([i0, i1], k) => {
+      const S = m.samples.slice(i0, i1), id = m.id + ':' + k, pref = shotPrefs.get(id) || {};
+      const dt = 1 / (m.rate || 4);
+      const s0 = m.type === 'image' ? 0 : Math.max(0, S[0].t - dt / 2), s1 = m.type === 'image' ? 4.5 : Math.min(m.dur, S[S.length - 1].t + dt / 2);
+      const avgP = {}; S.forEach(x => x.p && allowed.forEach(t => avgP[t] = (avgP[t] || 0) + x.p[t] / S.length));
+      let aType = allowed.reduce((a, t) => (avgP[t] || 0) > (avgP[a] || 0) ? t : a, 'closeup');
+      if (baName && niche === 'cos') aType = baName;
+      const embs = S.filter(x => x.emb).map(x => x.emb); let emb = null;
+      if (embs.length) { emb = new Float32Array(512); embs.forEach(e => e.forEach((x, i) => emb[i] += x)); let n = 0; emb.forEach(x => n += x * x); n = Math.sqrt(n); emb = emb.map(x => x / n); }
+      const occEv = (m.occEv || []).filter(e => e.k > .5 && e.t >= s0 - .05 && e.t <= s1 + .05).map(e => clamp(e.t, s0, s1));
+      const best = S.filter(x => x.thumb).sort((a, b) => b.Q - a.Q)[0] || {};
+      const avg = f => S.reduce((a, x) => a + f(x), 0) / S.length, bad = avg(x => x.sharp) < .22 || avg(x => x.expo) < .35 || avg(x => x.stable) < .35;
+      shots.push({ id, m, s0, s1, samples: S, autoType: aType, type: pref.type && pref.type !== 'off' ? pref.type : aType, off: pref.type === 'off' || (bad && !pref.type), bad,
+        emb, occEv, thumb: best.thumb || m.thumb, Q: S.reduce((a, x) => a + x.Q, 0) / S.length, ba: S.filter(x => x.ba != null).reduce((a, x, _, A) => a + x.ba / A.length, 0) });
+    });
+  }
+  // So sánh trước/sau do AI đoán (chỉ mỹ phẩm, rất thận trọng)
+  if (niche === 'cos' && !shots.some(s => s.type === 'before' || s.type === 'after')) {
+    const skin = shots.filter(s => !s.off && !shotPrefs.get(s.id)?.type && ['result', 'apply', 'talk', 'texture'].includes(s.autoType));
+    if (skin.length >= 2) {
+      const b = skin.reduce((a, s) => s.ba > a.ba ? s : a), a = skin.filter(s => s !== b).reduce((x, s) => s.ba < x.ba ? s : x);
+      if (b.ba > .03 && b.ba - a.ba > .05) { b.type = b.autoType = 'before'; a.type = a.autoType = 'after'; }
+    }
+  }
+}
+
+/* ================= OCR: đọc chữ trên bao bì & ảnh chụp ================= */
+const loadScript = src => new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = j; document.head.appendChild(s); });
+const exists = async u => { try { const r = await fetch(u, { method: 'HEAD' }); return r.ok; } catch (e) { return false; } };
+async function getOCR() {
+  if (OCR.w !== undefined) return OCR.w;
+  try {
+    const local = await exists('./vendor/tess/tesseract.min.js');
+    if (!window.Tesseract) await loadScript(local ? './vendor/tess/tesseract.min.js' : TESS_CDN + 'tesseract.min.js');
+    const abs = p => new URL(p, location.href).href;
+    const o = local ? { workerPath: abs('./vendor/tess/worker.min.js'), corePath: abs('./vendor/tess/core'), langPath: abs('./vendor/tess/lang'), workerBlobURL: false } : {};
+    status('Đang tải bộ đọc chữ tiếng Việt (chỉ lần đầu, ~6 MB)…');
+    OCR.w = await window.Tesseract.createWorker(['vie', 'eng'], 1, o);
+  } catch (e) { console.warn('OCR không khả dụng', e); OCR.w = null; }
+  return OCR.w;
+}
+// Cắt vùng sản phẩm (vùng nổi bật), phóng to và chuyển xám để đọc chữ bao bì chính xác hơn
+function ocrCanvas(el, w, h, sal, invert = false) {
+  let x0 = 0, y0 = 0, x1 = 1, y1 = 1;
+  if (sal) {
+    let a = 1, b = 1, c = 0, d = 0;
+    for (let k = 0; k < sal.length; k++) if (sal[k] > .45) { const cx = k % GX, cy = Math.floor(k / GX); a = Math.min(a, cx / GX); b = Math.min(b, cy / GY); c = Math.max(c, (cx + 1) / GX); d = Math.max(d, (cy + 1) / GY); }
+    if (c > a) { x0 = a - 1 / GX; y0 = b - 1 / GY; x1 = c + 1 / GX; y1 = d + 1 / GY; }
+    const grow = (p, q, min) => { const m = (p + q) / 2, s = Math.max(min, q - p) / 2; return [Math.max(0, m - s), Math.min(1, m + s)]; };
+    [x0, x1] = grow(x0, x1, .45); [y0, y1] = grow(y0, y1, .4);
+  }
+  const sw = (x1 - x0) * w, sh = (y1 - y0) * h, sc = clamp(1500 / Math.max(sw, sh), .5, 3);
+  const c = document.createElement('canvas'); c.width = Math.round(sw * sc); c.height = Math.round(sh * sc);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+  x.drawImage(el, x0 * w, y0 * h, sw, sh, 0, 0, c.width, c.height);
+  const im = x.getImageData(0, 0, c.width, c.height), p = im.data;
+  for (let i = 0; i < p.length; i += 4) { let l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; if (invert) l = 255 - l; p[i] = p[i + 1] = p[i + 2] = l; }
+  x.putImageData(im, 0, 0);
+  c.frac = sh / h;   // tỉ lệ chiều cao vùng cắt so với khung hình
+  return c;
+}
+const cleanTok = t => /^[\p{L}]+$/u.test(t) || /^\d+([.,]\d+)?(%|ml|g|gr|mg|kg|l|oz|\+)?$/i.test(t) || /^[+&·\-–|/]$/.test(t);
+function ocrLines(data, c) {
+  const out = [];
+  for (const l of data.lines || []) {
+    const text = l.text.replace(/\s+/g, ' ').trim(), letters = (text.match(/\p{L}/gu) || []).length, toks = text.split(' ');
+    if (l.confidence < 60 || letters < 3 || letters / text.length < .5) continue;
+    if (toks.filter(cleanTok).length / toks.length < .7 || !toks.some(t => (t.match(/\p{L}/gu) || []).length >= 3)) continue;
+    out.push({ text, conf: l.confidence, h: (l.bbox.y1 - l.bbox.y0) / c.height * c.frac });
+  }
+  return out;
+}
+async function recog(w, el, iw, ih, sal) {
+  let c = ocrCanvas(el, iw, ih, sal), { data } = await w.recognize(c), lines = ocrLines(data, c);
+  if (lines.length < 2) { const c2 = ocrCanvas(el, iw, ih, sal, true), r2 = await w.recognize(c2), l2 = ocrLines(r2.data, c2); if (l2.length > lines.length) { lines = l2; data = r2.data; } }
+  return { data, lines };
+}
+async function runOCRAll() {
+  const imgs = media.filter(m => m.type === 'image' && m.ready && !m.failed && !m.ocrDone);
+  const cands = [];
+  for (const s of shots) {
+    if (s.off || s.m.type !== 'video') continue;
+    s.samples.forEach((x, i) => {
+      const key = s.m.id + '@' + x.t.toFixed(2);
+      if (!x.thumb || OCR.done.has(key)) return;
+      const pp = x.p ? (x.p.closeup || 0) + (x.p.hold || 0) + .5 * (x.p.unbox || 0) : .5;
+      cands.push({ s, x, key, sc: pp + .5 * x.sharp + .5 * clamp(x.sa / .3) - x.occ });
+    });
+  }
+  cands.sort((a, b) => b.sc - a.sc);
+  const pick = [], perShot = new Map();
+  for (const c of cands) {
+    if (pick.length >= 8) break;
+    if ((perShot.get(c.s) || 0) >= 2 || pick.some(p => p.s.m === c.s.m && Math.abs(p.x.t - c.x.t) < 1.5)) continue;
+    pick.push(c); perShot.set(c.s, (perShot.get(c.s) || 0) + 1);
+  }
+  if (!imgs.length && !pick.length) return;
+  const w = await getOCR();
+  if (!w) { $('#infoHint').textContent = '⚠️ Không tải được bộ đọc chữ (cần mạng ở lần đầu). Hãy điền 3 ô thông tin, hoặc tải lại trang khi có mạng.'; return; }
+  let k = 0; const tot = imgs.length + pick.length;
+  for (const m of imgs) {
+    status(`Đang đọc chữ trong ảnh ${++k}/${tot}…`); progress(k / tot);
+    try {
+      const { data, lines } = await recog(w, m.img, m.w, m.h, null);
+      const words = (data.words || []).filter(x => x.confidence > 60).length;
+      m.ocrDone = true;
+      if (words >= 25) { m.brief = true; briefs.push({ name: m.name, text: data.text, src: 'image' }); renderFiles(); }
+      else { OCR.lines.push(...lines); const r = await recog(w, m.img, m.w, m.h, m.samples[0].sal); OCR.lines.push(...r.lines); }
+    } catch (e) { console.warn(e); m.ocrDone = true; }
+  }
+  const vids = new Map();
+  for (const c of pick) {
+    status(`Đang đọc chữ trên bao bì ${++k}/${tot}…`); progress(k / tot);
+    try {
+      let v = vids.get(c.s.m); if (!v) { v = await loadVideo(c.s.m.url); vids.set(c.s.m, v); }
+      await seek(v, c.x.t);
+      OCR.lines.push(...(await recog(w, v, v.videoWidth, v.videoHeight, c.x.sal)).lines);
+    } catch (e) { console.warn(e); }
+    OCR.done.add(c.key);
+  }
+  vids.forEach(freeVideo);
+  if (media.some(m => m.brief)) { finalize(); renderShots(); }
+}
+
+/* ================= Đọc file giới thiệu ================= */
+async function unzipText(buf, want) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('File Word lỗi');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    if (name === want) {
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u8.subarray(start, start + csz);
+      if (meth === 0) return new TextDecoder().decode(raw);
+      const ds = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(ds).text();
+    }
+    p += 46 + nl + xl + cl;
+  }
+  throw new Error('Không thấy nội dung');
+}
+async function readBrief(b) {
+  const f = b.file, n = f.name.toLowerCase();
+  if (/\.(txt|md|csv)$/.test(n)) return await f.text();
+  if (n.endsWith('.docx')) {
+    const xml = await unzipText(await f.arrayBuffer(), 'word/document.xml');
+    return xml.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, ' ').replace(/<w:br\/>/g, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  }
+  if (n.endsWith('.pdf')) {
+    let pdfjs, base = PDF_CDN;
+    if (await exists('./vendor/pdf/pdf.min.mjs')) base = new URL('./vendor/pdf/', location.href).href;
+    pdfjs = await import(base + 'pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    let out = '';
+    for (let i = 1; i <= Math.min(doc.numPages, 12); i++) {
+      const tc = await (await doc.getPage(i)).getTextContent();
+      out += tc.items.map(it => it.str + (it.hasEOL ? '\n' : '')).join('') + '\n';
+    }
+    if (out.replace(/\s/g, '').length < 20) throw new Error('PDF dạng ảnh, hãy chụp màn hình rồi thả ảnh vào');
+    return out;
+  }
+  throw new Error('Chưa hỗ trợ định dạng này');
+}
+async function readBriefs() {
+  for (const b of briefs) {
+    if (b.text != null) continue;
+    try { b.text = await readBrief(b); } catch (e) { b.text = ''; b.err = e.message; }
+    renderFiles();
+  }
+}
+
+/* ================= Rút thông tin sản phẩm ================= */
+function nicheHints() {
+  const t = fold([...OCR.lines.map(l => l.text), ...briefs.map(b => b.text || '')].join('\n')), h = { cos: 0, food: 0, baby: 0 };
+  for (const [re, , ni] of [...KW, ...CATS]) if (ni in h && re.test(t)) h[ni]++;
+  return h;
+}
+function shorten(s, n = 46) {
+  s = s.replace(/^[\s\-•*·✓✔+►▪◦●○\d.)]+/, '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n), k = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(';'), cut.lastIndexOf(' - '));
+  return (k > 15 ? cut.slice(0, k) : cut.slice(0, cut.lastIndexOf(' '))).trim();
+}
+function normPrice(m) {
+  const num = +m[1].replace(/[.,]/g, ''), unit = m[2].toLowerCase();
+  if (unit === 'k' || unit.startsWith('ngh') || unit.startsWith('ng')) return num + 'K';
+  return num >= 1000 && num % 1000 === 0 ? (num / 1000).toLocaleString('vi-VN') + 'K' : num.toLocaleString('vi-VN') + 'đ';
+}
+function extractInfo() {
+  const out = { name: '', h: [], price: '', offer: '', vol: '', cat: '', src: {} };
+  const bt = briefs.map(b => b.text || '').join('\n'), lines = bt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (lines.length) {
+    for (const l of lines) { const m = l.match(/^(?:tên sản phẩm|tên sp|sản phẩm|product name|product|tên)\s*[:：\-–]\s*(.{3,80})$/i); if (m) { out.name = m[1].trim(); break; } }
+    if (!out.name) { const l = lines.find(l => l.length <= 70 && (l.match(/\p{L}/gu) || []).length >= 3 && !/[:：]/.test(l)); if (l) out.name = l; }
+    if (out.name) out.src.name = 'file';
+    let inList = false;
+    for (const l of lines) {
+      if (/^(công dụng|ưu điểm|đặc điểm|điểm nổi bật|lợi ích|benefits?|highlights?|tính năng)/i.test(l)) { inList = true; const rest = l.split(/[:：]/)[1]; if (rest && rest.trim().length > 4) out.h.push(shorten(rest)); continue; }
+      const bullet = /^[\-•*·✓✔+►▪◦●○]|^\d+[.)]\s/.test(l);
+      if ((bullet || inList) && l.length > 5 && !PRICE_RE.test(l) && !/^(giá|price|hướng dẫn|cách dùng|thành phần|hsd|nsx)/i.test(l)) out.h.push(shorten(l));
+      else if (!bullet && inList && l.length > 60) inList = false;
+      if (out.h.length >= 3) break;
+    }
+    if (out.h.length) out.src.h = 'file';
+    for (const l of lines) { const m = l.match(PRICE_RE); if (m && /(giá|price|chỉ|còn|sale|ưu đãi|k\b|đ)/i.test(l)) { out.price = normPrice(m); out.src.price = 'file'; break; } }
+    for (const l of lines) {
+      if (!/(giảm|sale|voucher|mã|freeship|tặng|ưu đãi|combo|quà|khuyến mãi)/i.test(l) || l.length > 90) continue;
+      const o = shorten(l.replace(PRICE_RE, '').replace(/^[^:：]{0,25}[:：]\s*/, ''), 50);
+      if ((o.match(/\p{L}/gu) || []).length >= 4) { out.offer = cap1(o); out.src.price = 'file'; break; }
+    }
+  }
+  // Từ chữ trên bao bì
+  // Gộp các dòng giống nhau giữa nhiều khung hình: dòng xuất hiện nhiều lần đáng tin hơn
+  const L = OCR.lines, seen = new Map();
+  for (const l of L) { const k = fold(l.text).replace(/[^a-z0-9]/g, ''); if (k.length < 3) continue; const o = seen.get(k); if (!o) seen.set(k, { ...l, n: 1 }); else { o.n++; if (l.conf > o.conf) Object.assign(o, { text: l.text, conf: l.conf }); o.h = Math.max(o.h, l.h); } }
+  const uniq = [...seen.values()];
+  if (!out.name && uniq.length) {
+    const big = uniq.filter(l => l.conf >= 65 && l.text.length <= 32).map(l => ({ ...l, sc: l.h * (1 + .4 * Math.min(3, l.n - 1)) * l.conf / 100 })).sort((a, b) => b.sc - a.sc);
+    if (big.length) {
+      let nm = big[0].text;
+      const catLine = big.find(l => l !== big[0] && CATS.some(([re, , ni]) => ni === niche && re.test(fold(l.text))));
+      if (catLine && (nm + ' ' + catLine.text).length <= 40) nm += ' ' + catLine.text;
+      const tc = w => w.length > 3 && w === w.toUpperCase() && /\p{L}{4,}/u.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w;
+      const parts = nm.split(' ');
+      out.name = parts.map((w, i) => i === 0 && w.length <= 10 ? w : tc(w)).join(' ');
+      out.src.name = 'pack';
+    }
+  }
+  const all = [bt, ...uniq.map(l => l.text)].join('\n'), F = fold(all);
+  const vm = all.match(VOL_RE); if (vm) out.vol = vm[1] + vm[2].toLowerCase();
+  const kwH = [];
+  for (const [re, txt, ni] of KW) { const m = F.match(re); if (m && (ni === '*' || ni === niche)) { const s = typeof txt === 'function' ? txt(m) : txt; if (!kwH.includes(s)) kwH.push(s); } }
+  if (out.h.length < 3 && kwH.length) { const before = out.h.length; for (const s of kwH) { if (out.h.length >= 3) break; if (!out.h.some(x => fold(x).includes(fold(s)))) out.h.push(s); } if (out.h.length > before && !out.src.h) out.src.h = 'pack'; }
+  if (out.h.length < 3 && out.vol) { out.h.push('Dung tích ' + out.vol); if (!out.src.h) out.src.h = 'pack'; }
+  const nF = fold(out.name + ' ' + all);
+  for (const [re, c, ni] of CATS) if (ni === niche && re.test(nF)) { out.cat = c; break; }
+  if (!out.price) { const m = uniq.map(l => l.text).join(' ').match(PRICE_RE); if (m) { out.price = normPrice(m); out.src.price = 'pack'; } }
+  return out;
+}
+const SRC_TXT = { file: '📄 từ file', pack: '📷 từ bao bì' };
+function fillInfo() {
+  detected = extractInfo();
+  const set = (id, v, srcId, src) => {
+    const el = $('#' + id);
+    if (el.value === '' || el.value === auto[id]) { el.value = v || ''; auto[id] = el.value; if (srcId) { const b = $('#' + srcId); b.textContent = v ? SRC_TXT[src] || '' : 'trống'; b.className = 'src' + (v ? ' ok' : ''); } }
+  };
+  set('pName', detected.name, 'srcName', detected.src.name);
+  set('pPrice', [detected.price, detected.offer].filter(Boolean).join(' · '), 'srcPrice', detected.src.price);
+  ['pH1', 'pH2', 'pH3'].forEach((id, i) => set(id, detected.h[i], i === 0 ? 'srcH' : null, detected.src.h));
+  // Màu thương hiệu: màu đậm nổi bật trên bao bì ở các cảnh cận sản phẩm
+  const acc = new Float32Array(4);
+  shots.forEach(s => s.samples.forEach(x => { if (x.bc) { const wt = x.bc.w * (x.p ? .3 + (x.p.closeup || 0) + (x.p.hold || 0) : 1); acc[0] += x.bc.rgb[0] * wt; acc[1] += x.bc.rgb[1] * wt; acc[2] += x.bc.rgb[2] * wt; acc[3] += wt; } }));
+  brandAuto = acc[3] > 20 ? fixBrand([acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3]]) : '';
+  syncUI();
+}
+function fixBrand([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s, l = (mx + mn) / 2;
+  const d = mx - mn; s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360; s = Math.max(s, .6); l = clamp(l, .4, .58);
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m0 = l - c / 2;
+  const [R, G, B] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [R, G, B].map(v => Math.round((v + m0) * 255).toString(16).padStart(2, '0')).join('');
+}
+function getInfo() {
+  const v = id => $('#' + id).value.trim();
+  const raw = v('pPrice'), pm = raw.match(PRICE_RE);
+  let price = '', offer = raw;
+  if (pm) { price = pm[0].replace(/\s+/g, ''); offer = raw.replace(pm[0], '').replace(/^[\s·\-|,–:]+|[\s·\-|,–:]+$/g, ''); }
+  const name = v('pName');
+  return { name: name.length > 34 ? name.slice(0, 34).replace(/\s+\S*$/, '') : name, h: ['pH1', 'pH2', 'pH3'].map(v).filter(Boolean),
+    price, offer, vol: detected.vol || '', cat: detected.cat || NICHES[niche].cat, kat: detected.cat || '' };
+}
+
+/* ================= Nhạc ================= */
+function analyzeMusic(buf, T) {
+  const sr = buf.sampleRate, hop = 256, fps = sr / hop, ch = buf.numberOfChannels;
+  const chans = Array.from({ length: ch }, (_, i) => buf.getChannelData(i));
+  const F = Math.floor(buf.length / hop), e = new Float32Array(F), o = new Float32Array(F);
+  for (let f = 0; f < F; f++) {
+    let s = 0;
+    for (let k = 0, b = f * hop; k < hop; k++) { let v = 0; for (let c = 0; c < ch; c++) v += chans[c][b + k]; v /= ch; s += v * v; }
+    e[f] = Math.sqrt(s / hop); if (f) o[f] = Math.max(0, e[f] - e[f - 1]);
+  }
+  const win = Math.round((T + 1) * fps); let rs = 0;
+  if (F > win) {
+    const pre = new Float64Array(F + 1); for (let f = 0; f < F; f++) pre[f + 1] = pre[f] + e[f];
+    let best = -1;
+    for (let s = 0; s + win <= F; s += Math.round(fps / 2)) { const v = pre[s + win] - pre[s]; if (v > best) { best = v; rs = s; } }
+  }
+  const re = Math.min(F - 2, rs + Math.round(Math.min(T + 1, 20) * fps));
+  let best = { score: -1, bpm: 120, ph: 0 };
+  for (let bpm = 80; bpm <= 160; bpm += .5) {
+    const lag = fps * 60 / bpm;
+    for (let ph = 0; ph < lag; ph++) {
+      let s = 0, c = 0;
+      for (let p = rs + ph + 1; p < re; p += lag) { const i = Math.round(p); s += Math.max(o[i - 1], o[i], o[i + 1]); c++; }
+      if (c && s / c > best.score) best = { score: s / c, bpm, ph };
+    }
+  }
+  const mood = best.bpm >= 118 ? 'upbeat' : best.bpm < 95 ? 'chill' : 'mid';
+  return { bpm: best.bpm, beat: 60 / best.bpm, offset: (rs + best.ph + 1) / fps, mood };
+}
+async function prepareMusic(T) {
+  if (!music) return null;
+  if (!music.buffer) {
+    status('Đang phân tích nhạc…');
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    try { music.buffer = await ac.decodeAudioData(await music.file.arrayBuffer()); } catch (e) { ac.close(); music = null; renderFiles(); status('⚠️ Không đọc được file nhạc.'); return null; }
+    ac.close(); music.info = null;
+  }
+  if (!music.info || music.info.T !== T) { music.info = { ...analyzeMusic(music.buffer, T), T }; renderFiles(); }
+  return music.info;
+}
+function unitLen(mus) {
+  const target = !mus ? 2.3 : { upbeat: 1.9, mid: 2.3, chill: 2.7 }[mus.mood];
+  if (!mus) return target;
+  let best = 0;
+  for (const k of [1, 2, 3, 4, 6, 8]) { const u = k * mus.beat; if (u >= 1.5 && (!best || Math.abs(u - target) < Math.abs(best - target))) best = u; }
+  return best;
+}
+
+/* ================= Chọn đoạn & mối nối ================= */
+const inRange = (S, a, b) => S.filter(x => x.t >= a - 1e-6 && x.t <= b + 1e-6);
+const nearest = (S, t) => S.reduce((p, x) => Math.abs(x.t - t) < Math.abs(p.t - t) ? x : p, S[0]);
+function overlaps(list, a, b) { return (list || []).some(([x, y]) => a < y - .15 && b > x + .15); }
+function mkWin(s, a, len, speed, sc, tag) {
+  const S = s.samples, inn = inRange(S, a, a + len);
+  const first = inn[0] || nearest(S, a), last = inn[inn.length - 1] || nearest(S, a + len);
+  return { s, a, len, speed, sc, eOcc: tag === 'e', sOcc: tag === 's',
+    mvS: first.mv, mvE: last.mv, salS: [first.sx, first.sy], salE: [last.sx, last.sy], rgbS: first.rgb, rgbE: last.rgb };
+}
+function winScore(s, a, len) {
+  const S = s.samples; let inn = inRange(S, a, a + len); if (!inn.length) inn = [nearest(S, a + len / 2)];
+  const q = inn.reduce((p, x) => p + x.Q, 0) / inn.length;
+  const occ = Math.max(0, ...inn.filter(x => x.t > a + .3 && x.t < a + len - .3).map(x => x.occ));
+  return q - .6 * occ;
+}
+// Các đoạn ứng viên của một cảnh: đẹp nhất, kết thúc đúng lúc tay lướt, bắt đầu ngay sau tay lướt
+function wins(s, len, used, jit = 0) {
+  if (s.m.type === 'image') return overlaps(used.get(s), 0, len) ? [] : [mkWin(s, 0, len, 1, s.samples[0].Q + jit, '')];
+  const L = s.s1 - s.s0; let speed = 1;
+  if (L < len + .1) { speed = (L - .1) / len; if (speed < .72) return []; }
+  const sl = len * speed, step = Math.max(.2, sl / 6), c = [];
+  for (let a = s.s0 + .05; a + sl <= s.s1 - .05 + 1e-6; a += step) c.push([a, '']);
+  if (!c.length) c.push([s.s0 + .05, '']);
+  for (const te of s.occEv) { c.push([te - sl, 'e']); c.push([te, 's']); }
+  const out = [];
+  for (const [a, tag] of c) {
+    if (a < s.s0 - 1e-6 || a + sl > s.s1 + 1e-6 || overlaps(used.get(s), a, a + sl)) continue;
+    out.push(mkWin(s, a, sl, speed, winScore(s, a, sl) + jit, tag));
+  }
+  out.sort((x, y) => y.sc - x.sc);
+  const pick = [], add = w => { if (w && !pick.includes(w) && pick.length < 4) pick.push(w); };
+  add(out[0]); add(out.find(w => w.eOcc)); add(out.find(w => w.sOcc)); add(out.find(w => !w.eOcc && !w.sOcc && Math.abs(w.a - out[0].a) > sl * .5));
+  return pick;
+}
+const vlen = v => Math.hypot(v[0], v[1]);
+function trans(A, B) {
+  let sc = 0, kind = 'cut';
+  if (A.eOcc || B.sOcc) { sc += 1; kind = 'hand'; }
+  const la = vlen(A.mvE), lb = vlen(B.mvS);
+  if (la > .15 && lb > .15) {
+    const cos = (A.mvE[0] * B.mvS[0] + A.mvE[1] * B.mvS[1]) / (la * lb);
+    sc += .9 * cos * Math.sqrt(Math.min(la, lb) / Math.max(la, lb));
+    if (cos > .7 && kind === 'cut') kind = 'motion';
+  } else if (la <= .15 && lb <= .15) sc += .25; else sc -= .15;
+  const pos = 1 - clamp(Math.hypot(A.salE[0] - B.salS[0], A.salE[1] - B.salS[1]) / .45);
+  const col = 1 - clamp((Math.abs(A.rgbE[0] - B.rgbS[0]) + Math.abs(A.rgbE[1] - B.rgbS[1]) + Math.abs(A.rgbE[2] - B.rgbS[2])) / .25);
+  sc += .5 * pos + .4 * col;
+  if (kind === 'cut' && pos > .7 && col > .6) kind = 'match';
+  if (A.s === B.s || (A.s.m === B.s.m && Math.abs(B.a - (A.a + A.len)) < 1.5)) sc -= 2;   // tránh nhảy hình cùng một cảnh
+  return { sc, kind };
+}
+const reserve = (used, w) => { if (!used.has(w.s)) used.set(w.s, []); used.get(w.s).push([w.a, w.a + w.len]); };
+const cosEmb = (a, b) => { if (!a || !b) return 0; let d = 0; for (let i = 0; i < 512; i++) d += a[i] * b[i]; return d; };
+
+function buildPlan(o, mus) {
+  const pool = shots.filter(s => !s.off);
+  if (!pool.length) return null;
+  const rand = rng(variant * 7919 + 13), jit = () => variant ? (rand() - .5) * .16 : 0;
+  const beat = mus ? mus.beat : 0;
+  const snap = (x, min) => beat ? Math.max(Math.ceil(min / beat - 1e-6) * beat, Math.round(x / beat) * beat) : Math.max(min, Math.round(x * 10) / 10);
+  const u = unitLen(mus);
+  let T = snap(o.T, 20);
+  const hookLen = snap(2, 1.5), endLen = snap(3, 2.4);
+  const used = new Map(), NI = NICHES[niche];
+
+  // Mở đầu: cảnh đẹp nhất trong nhóm cảnh "bắt mắt"
+  const hookC = pool.map(s => { const w = wins(s, hookLen, used)[0]; if (!w) return null; const pi = NI.hook.indexOf(s.type); return { s, w, sc: w.sc + (pi >= 0 ? .12 - pi * .02 : 0) + jit() }; })
+    .filter(Boolean).sort((a, b) => b.sc - a.sc);
+  if (!hookC.length) return null;
+  const hook = hookC[variant % Math.min(3, hookC.length)]; reserve(used, hook.w);
+  // Kết: cảnh cầm / cận sản phẩm để chèn giá + kêu gọi mua
+  const ec = pool.map(s => { const w = wins(s, endLen, used)[0]; if (!w) return null; const pi = END_PREF.indexOf(s.type); return { s, w, sc: w.sc + (pi >= 0 ? .15 - pi * .02 : -.05) - (s === hook.s ? .3 : 0) + jit() }; })
+    .filter(Boolean).sort((a, b) => b.sc - a.sc);
+  let end = ec[0];
+  if (!end) { const w = mkWin(hook.s, hook.w.a, hook.w.len, hook.w.speed, hook.w.sc, ''); end = { s: hook.s, w }; } else reserve(used, end.w);
+
+  // Thân: N cảnh, mỗi cảnh một ý
+  const bodyT = T - hookLen - endLen;
+  let N = Math.max(1, Math.floor(bodyT / u + 1e-6));
+  const D = Array(N).fill(u);
+  let rem = bodyT - N * u, k = 0;
+  if (beat) { while (rem >= beat - 1e-6) { D[k % N] += beat; rem -= beat; k++; } } else D[0] += rem;
+  D.sort((a, b) => b - a);
+  const items = [], typeCount = new Map(), useCount = new Map();
+  const take = (s, d) => {
+    const w = wins(s, d, used, 0)[0]; if (!w) return false;
+    reserve(used, w); items.push({ s, d, best: w, type: s.type });
+    typeCount.set(s.type, (typeCount.get(s.type) || 0) + 1); useCount.set(s, (useCount.get(s) || 0) + 1);
+    return true;
+  };
+  const bef = pool.find(s => s.type === 'before'), aft = pool.find(s => s.type === 'after');
+  if (bef && aft && N >= 3) { take(bef, D[N - 1]); take(aft, D[N - 2]); }
+  const nTypes = new Set(pool.map(s => s.type)).size;
+  const lens = items.length ? D.slice(0, N - items.length) : D.slice();
+  for (const d of lens) {
+    let best = null;
+    for (const s of pool) {
+      if (s.type === 'before' || s.type === 'after') continue;
+      const w = wins(s, d, used)[0]; if (!w) continue;
+      let sc = w.sc + jit() - .35 * (useCount.get(s) || 0) - .12 * (typeCount.get(s.type) || 0) / Math.max(1, N / nTypes);
+      if (items.some(it => it.s !== s && cosEmb(it.s.emb, s.emb) > .95)) sc -= .25;
+      if (!best || sc > best.sc) best = { s, sc };
+    }
+    if (!best || !take(best.s, d)) break;
+  }
+  const bodyLen = items.reduce((a, it) => a + it.d, 0);
+  const short = bodyLen < bodyT - .05;
+  T = hookLen + bodyLen + endLen;
+  // Mỗi mục tính lại các đoạn ứng viên, không chồng lên đoạn của mục khác cùng cảnh
+  for (const it of items) {
+    const others = new Map(); used.forEach((l, s) => others.set(s, l.filter(([a, b]) => !(Math.abs(a - it.best.a) < 1e-6 && Math.abs(b - (it.best.a + it.best.len)) < 1e-6))));
+    it.wins = wins(it.s, it.d, others); if (!it.wins.length) it.wins = [it.best];
+    it.rank = NI.order.indexOf(it.type); if (it.rank < 0) it.rank = 3;
+  }
+  // Sắp thứ tự: giữ mạch kể chuyện + chọn mối nối tự nhiên nhất (beam search)
+  let units = items.filter(it => it.type !== 'before' && it.type !== 'after').map(it => ({ list: [it] }));
+  const bi = items.find(it => it.type === 'before'), ai = items.find(it => it.type === 'after');
+  if (bi && ai) units.push({ list: [bi, ai] }); else [bi, ai].filter(Boolean).forEach(it => units.push({ list: [it] }));
+  units.forEach(un => { un.rank = un.list[0].rank; un.flex = FLEX.has(un.list[0].type); un.type = un.list[un.list.length - 1].type; });
+  let beam = [{ seq: [], done: new Set(), last: hook.w, maxRank: -1, sc: 0, lastType: hook.s.type }];
+  for (let step = 0; step < units.length; step++) {
+    const next = [];
+    for (const st of beam) units.forEach((un, ui) => {
+      if (st.done.has(ui)) return;
+      const first = un.list[0];
+      for (const w of first.wins) {
+        const ws = [w, ...un.list.slice(1).map(x => x.wins[0])];
+        const pen = un.flex ? 0 : Math.max(0, st.maxRank - un.rank) * .35;
+        const sc = st.sc + ws.reduce((a, x) => a + x.sc, 0) * .6 + .8 * trans(st.last, w).sc - pen - (first.type === st.lastType ? .12 : 0);
+        const done = new Set(st.done); done.add(ui);
+        next.push({ seq: [...st.seq, ...un.list.map((it, i) => ({ it, w: ws[i] }))], done, last: ws[ws.length - 1], maxRank: un.flex ? st.maxRank : Math.max(st.maxRank, un.rank), sc, lastType: un.type });
+      }
+    });
+    next.sort((a, b) => b.sc - a.sc);
+    const seen = new Set(); beam = [];
+    for (const st of next) { const key = [...st.done].sort().join(',') + '|' + st.seq.length + '|' + st.last.a.toFixed(2) + st.last.s.id; if (seen.has(key)) continue; seen.add(key); beam.push(st); if (beam.length >= 24) break; }
+  }
+  beam.forEach(st => st.sc += .8 * trans(st.last, end.w).sc);
+  const order = beam.sort((a, b) => b.sc - a.sc)[0].seq;
+
+  // Dựng danh sách đoạn
+  const segs = []; let b = 0;
+  const push = (role, w, d) => { segs.push({ role, w, s: w.s, m: w.s.m, d, b0: b, b1: b + d, type: role === 'body' ? w.s.type : role }); b += d; };
+  push('hook', hook.w, hookLen);
+  order.forEach(({ it, w }) => push(it.type === 'before' || it.type === 'after' ? it.type : 'body', w, it.d));
+  push('end', end.w, endLen);
+  segs.forEach((s, j) => {
+    s.speed = s.w.speed; s.a = s.w.a; s.key = s.role === 'body' ? `b:${s.s.id}:${s.a.toFixed(1)}` : s.role;
+    if (s.role === 'before' || s.role === 'after') s.key = s.role + ':' + s.s.id;
+    s.join = 'cut'; s.xin = 0;
+    if (j) {
+      const tr = trans(segs[j - 1].w, s.w); s.join = tr.kind; s.tr = tr.sc;
+      const pair = segs[j - 1].role === 'before' && s.role === 'after';
+      if (!pair && tr.kind !== 'hand' && tr.sc < .35) { s.join = 'fade'; s.xin = .2; }
+    }
+    s.vs = s.b0 - s.xin; s.ve = s.b1;
+    s.src = s.m.type === 'image' ? 0 : Math.max(s.s.s0, s.a - s.xin * s.speed);
+  });
+  const plan = { segs, T: b, beat: beat || .5, short, wanted: o.T };
+  gradeSegs(plan);
+  return plan;
+}
+// Thay một cảnh trong bản dựng bằng cảnh khác
+function swapSeg(seg) {
+  const inPlan = new Set(P.segs.map(s => s.s));
+  const used = new Map(); P.segs.forEach(s => s !== seg && reserve(used, { s: s.s, a: s.a, len: s.d * s.speed }));
+  const cands = shots.filter(s => !s.off && s !== seg.s).map(s => { const w = wins(s, seg.d, used)[0]; return w ? { s, w, sc: w.sc - (inPlan.has(s) ? .3 : 0) } : null; })
+    .filter(Boolean).sort((a, b) => b.sc - a.sc);
+  if (!cands.length) return false;
+  seg.alt = (seg.alt || 0); const c = cands[seg.alt % cands.length]; seg.alt++;
+  Object.assign(seg, { w: c.w, s: c.s, m: c.s.m, a: c.w.a, speed: c.w.speed, type: seg.role === 'body' ? c.s.type : seg.role });
+  seg.src = seg.m.type === 'image' ? 0 : Math.max(seg.s.s0, seg.a - seg.xin * seg.speed);
+  if (seg.role === 'body') { edits.delete(seg.key); seg.key = `b:${seg.s.id}:${seg.a.toFixed(1)}`; }
+  gradeSegs(P);
+  return true;
+}
+
+/* ================= Cân màu giữa các cảnh ================= */
+function gradeSegs(plan) {
+  const st = plan.segs.map(s => {
+    const S = s.m.type === 'image' ? s.s.samples : inRange(s.s.samples, s.a, s.a + s.d * s.speed);
+    const X = S.length ? S : [nearest(s.s.samples, s.a)];
+    const lum = X.reduce((a, x) => a + x.mean, 0) / X.length / 255, std = X.reduce((a, x) => a + x.std, 0) / X.length;
+    const N = X.filter(x => x.neu); let gain = [1, 1, 1];
+    if (N.length >= Math.max(1, X.length / 2)) {
+      const n = [0, 1, 2].map(c => N.reduce((a, x) => a + x.neu[c], 0) / N.length), g = (n[0] + n[1] + n[2]) / 3;
+      gain = n.map(v => clamp((g / v) ** .5, .94, 1.06));
+      const k = 1 / (.299 * gain[0] + .587 * gain[1] + .114 * gain[2]); gain = gain.map(v => v * k);
+    }
+    return { lum, std, gain };
+  });
+  const med = a => { const b = [...a].sort((p, q) => p - q); return b[Math.floor(b.length / 2)]; };
+  const tL = clamp(med(st.map(x => x.lum)), .42, .62), tS = med(st.map(x => x.std));
+  plan.segs.forEach((s, i) => {
+    const x = st[i];
+    s.g = { ...CLEAN, gain: x.gain, expo: CLEAN.expo + clamp(Math.log2(tL / Math.max(.05, x.lum)) * .6, -.15, .45), con: CLEAN.con * clamp((tS / Math.max(5, x.std)) ** .4, .9, 1.12) };
+  });
+}
+
+/* ================= Phụ đề ================= */
+function assignCaptions(plan, o) {
+  const I = getInfo(), tone = o.tone, R = rng(variant * 131 + 7);
+  const fill = t => t.replace(/\{name\}/g, I.name).replace(/\{Name\}/g, cap1(I.name)).replace(/\{cat\}/g, I.cat).replace(/\{kat\}/g, I.kat).replace(/\{vol\}/g, I.vol ? ' · ' + I.vol : '')
+    .replace(/\{price\}/g, I.price);
+  const ok = t => (!/\{N?n?ame\}/i.test(t) || I.name) && (!/\{price\}/.test(t) || I.price) && (!/\{kat\}/.test(t) || I.kat);
+  const rot = (list, k) => list.length ? list.map((_, i) => list[(i + k) % list.length]) : list;
+  const usedT = new Set();
+  const body = plan.segs.filter(s => s.role === 'body');
+  // Điểm nổi bật rải đều trên các cảnh thân (bỏ cảnh giới thiệu tên)
+  const slots = body.slice(I.name ? 1 : 0), hMap = new Map();
+  if (I.h.length && slots.length) {
+    const prefer = ['texture', 'apply', 'result', 'closeup', 'hold', 'dish', 'eat', 'material', 'baby', 'mom', 'talk'];
+    const step = slots.length / I.h.length;
+    I.h.forEach((h, i) => {
+      let j = Math.min(slots.length - 1, Math.floor(i * step + step / 2));
+      for (let d = 0; d < step / 2; d++) { const c = slots[Math.min(slots.length - 1, j + d)]; if (prefer.includes(c.type) && !hMap.has(c)) { j = slots.indexOf(c); break; } }
+      while (hMap.has(slots[j]) && j < slots.length - 1) j++;
+      if (!hMap.has(slots[j])) hMap.set(slots[j], h);
+    });
+  }
+  plan.segs.forEach((s, i) => {
+    let pool = [];
+    const T = CAP.type[s.type] ? CAP.type[s.type][tone] : [];
+    if (s.role === 'hook') pool = CAP.hook[tone];
+    else if (s.role === 'end') pool = I.price ? CAP.price[tone] : CAP.cta[tone];
+    else if (s.role === 'before' || s.role === 'after') pool = CAP.type[s.role][tone];
+    else if (I.name && s === body[0]) pool = [...rot(CAP.intro[tone], Math.floor(R() * 3)), ...T];
+    else if (hMap.has(s)) {
+      const h = hMap.get(s);
+      pool = CAP.benefit[tone].map(t => t.replace('{B}', cap1(h)).replace('{b}', h.charAt(0).toLowerCase() + h.slice(1)));
+    } else pool = T;
+    pool = [...new Set(pool.filter(ok).map(fill))];
+    if (!(I.name && s === body[0])) pool = rot(pool, Math.floor(R() * pool.length));
+    // Không lặp câu trong cùng video: hết câu theo loại cảnh thì lấy câu dự phòng
+    const fresh = pool.filter(t => !usedT.has(t));
+    const extra = rot(CAP.filler[tone], Math.floor(R() * 8)).map(fill).filter(t => !usedT.has(t) && !pool.includes(t));
+    pool = [...fresh, ...(s.role === 'body' && !hMap.has(s) ? extra : []), ...pool.filter(t => usedT.has(t))];
+    if (!pool.length) pool = [fill(CAP.filler[tone][i % 8])];
+    s.pool = pool; s.capIdx = 0;
+    s.cap = edits.has(s.key) ? edits.get(s.key) : pool[0];
+    if (s.role === 'end' && I.offer) s.cap = edits.has(s.key) ? s.cap : s.cap + '\n🎁 ' + I.offer;
+    usedT.add(s.cap);
+    s.chip = s.role === 'before' ? 'TRƯỚC' : s.role === 'after' ? 'SAU' : '';
+  });
+  plan.pill = CAP.pill[tone];
+}
+// Đặt chữ vào vùng trống: không đè sản phẩm/mặt, né vùng nút và caption của TikTok
+function placeCaptions(plan) {
+  const W = 1080, H = 1920;
+  for (const s of plan.segs) {
+    const S = s.m.type === 'image' ? s.s.samples : inRange(s.s.samples, s.a, s.a + s.d * s.speed);
+    const X = S.length ? S : [nearest(s.s.samples, s.a)];
+    const g = new Float32Array(GX * GY); X.forEach(x => x.sal.forEach((v, i) => g[i] += v / X.length));
+    const sc = Math.max(W / s.m.w, H / s.m.h), fx = W / (s.m.w * sc), fy = H / (s.m.h * sc);
+    const cost = (y0, y1) => {
+      const sy0 = (y0 - .5) * fy + .5, sy1 = (y1 - .5) * fy + .5, sx0 = (.12 - .5) * fx + .5, sx1 = (.84 - .5) * fx + .5;
+      let c = 0, a = 0;
+      for (let k = 0; k < g.length; k++) {
+        const cx0 = (k % GX) / GX, cx1 = cx0 + 1 / GX, cy0 = Math.floor(k / GX) / GY, cy1 = cy0 + 1 / GY;
+        const ov = Math.max(0, Math.min(sx1, cx1) - Math.max(sx0, cx0)) * Math.max(0, Math.min(sy1, cy1) - Math.max(sy0, cy0));
+        c += ov * g[k]; a += ov;
+      }
+      return a ? c / a : 0;
+    };
+    const zones = s.role === 'hook' ? [[.30, 0], [.62, .02], [.46, .06]] : s.role === 'end' ? [[.34, 0], [.58, .02]] : [[.66, -.04], [.73, -.02], [.22, 0], [.36, .03]];
+    let best = zones[0], bc = 1e9;
+    for (const z of zones) { const c = cost(z[0] - .07, z[0] + .07) + z[1]; if (c < bc) { bc = c; best = z; } }
+    s.zy = best[0];
+  }
+}
+
+/* ================= Caption đăng bài ================= */
+function genPost() {
+  if (!P) return;
+  const o = opts(), I = getInfo(), hook = P.segs[0].cap.replace(/\n/g, ' ');
+  const tag = s => '#' + fold(s).replace(/[^a-z0-9]/g, '');
+  const tags = [I.name && tag(I.name), I.cat && I.cat !== NICHES[niche].cat && tag(I.cat), ...NICHES[niche].tags, '#tiktokshop', '#review', '#xuhuong', '#fyp'].filter(t => t && t.length > 2);
+  const lines = [hook, '', ...I.h.map(h => '✨ ' + cap1(h))];
+  if (I.price || I.offer) lines.push('💸 ' + [I.price, I.offer].filter(Boolean).join(' · '));
+  lines.push('👉 ' + CAP.postCta[o.tone], '', [...new Set(tags)].join(' '));
+  $('#post').value = lines.join('\n');
+}
+$('#copyPost').onclick = async () => { try { await navigator.clipboard.writeText($('#post').value); $('#copyPost').textContent = '✅ Đã copy'; } catch (e) { $('#post').select(); document.execCommand('copy'); $('#copyPost').textContent = '✅ Đã copy'; } setTimeout(() => $('#copyPost').textContent = '📋 Copy caption', 1500); };
+
+/* ================= Giao diện cảnh & dòng thời gian ================= */
+function renderShots() {
+  const box = $('#shots'); box.innerHTML = '';
+  const inPlan = new Set(P ? P.segs.map(s => s.s) : []);
+  const allowed = Object.keys(TYPES).filter(k => TYPES[k].ni === '*' || TYPES[k].ni === niche || TYPES[k].ni === 'x');
+  for (const m of media) {
+    if (m.brief) continue;
+    if (!m.ready) { const d = document.createElement('div'); d.className = 'clip'; d.innerHTML = `<div class="th"></div><div class="wait">${m.failed ? '⚠️ lỗi' : '⏳ ' + esc(m.name)}</div>`; box.appendChild(d); continue; }
+    for (const s of shots.filter(x => x.m === m)) {
+      const d = document.createElement('div'); d.className = 'clip' + (s.off ? ' off' : '') + (inPlan.has(s) ? ' use' : '');
+      const range = (s.bad ? '⚠️ mờ/tối/rung · ' : '') + (m.type === 'image' ? '🖼️' : m.ranges.length > 1 ? `${mmss(s.s0)}–${mmss(s.s1)}` : `${(s.s1 - s.s0).toFixed(0)}s`);
+      d.innerHTML = `<img class="th" src="${s.thumb || ''}"><span class="tm">${range}</span>${inPlan.has(s) ? '<span class="st">✓</span>' : ''}
+        <select>${allowed.map(k => `<option value="${k}" ${!s.off && s.type === k ? 'selected' : ''}>${TYPES[k].e} ${TYPES[k].n}</option>`).join('')}<option value="off" ${s.off ? 'selected' : ''}>🚫 Bỏ</option></select>`;
+      d.title = m.name;
+      d.querySelector('select').onchange = e => { shotPrefs.set(s.id, { type: e.target.value }); requestRebuild(true); };
+      box.appendChild(d);
+    }
+  }
+  if (!media.length) box.innerHTML = '<div class="hint">Chưa có cảnh nào.</div>';
+}
+const JOIN = { fade: '· mờ 0,2s', hand: '· nối theo tay lướt', motion: '· khớp chuyển động', match: '· khớp vị trí & màu', cut: '' };
+function thumbAt(s) { const S = s.s.samples.filter(x => x.thumb); if (!S.length) return s.s.thumb || ''; return nearest(S, s.a + s.d * s.speed / 2).thumb; }
+function renderTimeline() {
+  const box = $('#timeline'); box.innerHTML = '';
+  if (!P) { box.innerHTML = '<div class="hint">Chưa có bản dựng.</div>'; return; }
+  P.segs.forEach((s, i) => {
+    const row = document.createElement('div'); row.className = 'seg'; row.dataset.i = i;
+    const lab = s.role === 'hook' ? '⚡ Mở đầu' : s.role === 'end' ? '🛒 Kết' : `${TYPES[s.type].e} ${TYPES[s.type].n}`;
+    row.innerHTML = `<img src="${thumbAt(s)}"><div><div class="meta"><b>${i + 1}.</b> ${lab} · ${s.d.toFixed(1)}s ${i ? JOIN[s.join] : ''}</div>
+      <textarea rows="${s.cap.includes('\n') ? 2 : 1}"></textarea></div>
+      <div class="tools"><button data-a="alt" title="Đổi câu khác">↻</button><button data-a="swap" title="Đổi sang cảnh khác">⇄</button>${s.role === 'hook' || s.role === 'end' ? '' : '<button data-a="del" title="Bỏ cảnh này">✕</button>'}</div>`;
+    const ta = row.querySelector('textarea'); ta.value = s.cap;
+    ta.oninput = () => { s.cap = ta.value; edits.set(s.key, ta.value); genPost(); };
+    row.querySelector('[data-a=alt]').onclick = () => { s.capIdx = (s.capIdx + 1) % s.pool.length; s.cap = s.pool[s.capIdx]; if (s.role === 'end' && getInfo().offer) s.cap += '\n🎁 ' + getInfo().offer; edits.delete(s.key); ta.value = s.cap; genPost(); startPreview(Math.max(0, s.b0 - .3)); };
+    row.querySelector('[data-a=swap]').onclick = () => { if (busy) return; if (!swapSeg(s)) { status('Không còn cảnh nào khác đủ dài để thay.'); return; } assignCaptions(P, opts()); placeCaptions(P); renderTimeline(); renderShots(); genPost(); startPreview(Math.max(0, s.b0 - .3)); };
+    const del = row.querySelector('[data-a=del]');
+    if (del) del.onclick = () => { shotPrefs.set(s.s.id, { type: 'off' }); requestRebuild(true); };
+    box.appendChild(row);
+  });
+}
+function highlightSeg(t) {
+  if (!P) return;
+  const i = P.segs.findIndex(s => t >= s.b0 && t < s.b1);
+  document.querySelectorAll('.seg').forEach(r => r.classList.toggle('on', +r.dataset.i === i));
+}
+
+/* ================= Bộ dựng hình (WebGL: cân trắng, phơi sáng, tương phản) ================= */
+const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv;uniform sampler2D img,ov;uniform float expo,con,sat,temp,tint,lift,vig,grain,t,black;uniform vec3 sh,hi,gain;uniform vec2 res;
+float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=texture2D(img,uv).rgb*gain;c*=exp2(expo);c.r+=temp*.06;c.b-=temp*.06;c.g+=tint*.04;
+float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;
+l=clamp(dot(c,vec3(.299,.587,.114)),0.,1.);c+=sh*(1.-l)+hi*l;c=lift+c*(1.-lift);
+c*=1.-vig*smoothstep(.3,.85,distance(uv,vec2(.5)));
+c+=(rnd(floor(uv*res)+t)-.5)*grain;c=clamp(c,0.,1.);
+vec4 o=texture2D(ov,uv);c=c*(1.-o.a)+o.rgb;c*=1.-black;gl_FragColor=vec4(c,1.);}`;
+function makeGL(cv) {
+  const gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false, antialias: false });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tex = [0, 1].map(i => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  });
+  gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'ov'), 1);
+  const U = {}; ['expo', 'con', 'sat', 'temp', 'tint', 'lift', 'vig', 'grain', 't', 'black', 'sh', 'hi', 'gain', 'res'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+  return (comp, ov, g, black, time) => {
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, comp);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ov);
+    for (const k of ['expo', 'con', 'sat', 'temp', 'tint', 'lift', 'vig', 'grain']) gl.uniform1f(U[k], g[k]);
+    gl.uniform3fv(U.sh, g.sh); gl.uniform3fv(U.hi, g.hi); gl.uniform3fv(U.gain, g.gain || [1, 1, 1]);
+    gl.uniform2f(U.res, cv.width, cv.height); gl.uniform1f(U.t, time % 10); gl.uniform1f(U.black, black);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+function lerpG(a, b, t) { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((x, i) => lerp(x, b[k][i], t)) : lerp(a[k], b[k], t); return o; }
+function drawCover(ctx, el, sw, sh, W, H, zoom, pan) {
+  const sc = Math.max(W / sw, H / sh) * zoom, dw = sw * sc, dh = sh * sc;
+  ctx.drawImage(el, (W - dw) / 2 + pan, (H - dh) / 2, dw, dh);
+}
+
+/* ================= Vẽ chữ ================= */
+const isLight = hex => { const n = parseInt(hex.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 160; };
+const easeOutBack = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+const fontCss = (tone, px) => { const [f, w] = TONE_FONT[tone]; return `${w} ${Math.round(px)}px "${f}",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; };
+function ensureFonts() { if (!document.fonts) return Promise.resolve(); return Promise.race([Promise.all(Object.keys(TONE_FONT).map(t => document.fonts.load(fontCss(t, 40), 'Ăn thử nè ệ ữ'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {}); }
+function wrap(ctx, text, maxW) {
+  const out = [];
+  for (const para of text.split('\n')) {
+    const words = para.split(/\s+/).filter(Boolean), st = out.length; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+    if (line) out.push(line);
+    // không để emoji / 1-2 ký tự rơi xuống dòng riêng
+    if (out.length - st >= 2) {
+      const lastL = out[out.length - 1];
+      if ([...lastL].length <= 3) { const j = out[out.length - 2] + ' ' + lastL; if (ctx.measureText(j).width <= maxW * 1.18) out.splice(-2, 2, j); }
+      else if (!lastL.includes(' ')) { const prev = out[out.length - 2], k = prev.lastIndexOf(' '); if (k > 0) out.splice(-2, 2, prev.slice(0, k), prev.slice(k + 1) + ' ' + lastL); }
+    }
+  }
+  return out.slice(0, 4);
+}
+function boxColors(o) {
+  if (o.box === 'white') return { bg: '#ffffff', fg: '#111111' };
+  if (o.box === 'dark') return { bg: 'rgba(0,0,0,.62)', fg: '#ffffff' };
+  return { bg: o.brand, fg: isLight(o.brand) ? '#111111' : '#ffffff' };
+}
+function drawBoxText(ox, text, cx, cy, px, maxW, col, tone, alpha, scale) {
+  ox.save(); ox.globalAlpha = alpha; ox.translate(cx, cy); ox.scale(scale, scale);
+  ox.font = fontCss(tone, px); if ('letterSpacing' in ox) ox.letterSpacing = TONE_FONT[tone][2] + 'px';
+  const lines = wrap(ox, text, maxW), lh = px * 1.36, pad = px * .48, total = lines.length * lh;
+  ox.fillStyle = col.bg;
+  lines.forEach((l, i) => { const w = ox.measureText(l).width; ox.beginPath(); const x = -w / 2 - pad, y = -total / 2 + i * lh; if (ox.roundRect) ox.roundRect(x, y, w + pad * 2, lh + 1, px * .3); else ox.rect(x, y, w + pad * 2, lh + 1); ox.fill(); });
+  ox.fillStyle = col.fg; ox.textAlign = 'center'; ox.textBaseline = 'middle';
+  lines.forEach((l, i) => ox.fillText(l, 0, -total / 2 + i * lh + lh / 2 + px * .04));
+  ox.restore();
+  return total * scale;
+}
+function drawOverlays(ox, t, plan, o, W, H) {
+  ox.clearRect(0, 0, W, H);
+  const col = boxColors(o), tone = o.tone, beat = plan.beat;
+  for (const s of plan.segs) {
+    if (t < s.b0 || t >= s.b1) continue;
+    const lt = t - s.b0, last = s.role === 'end';
+    const a = clamp(lt / .22) * (last ? 1 : clamp((s.d - lt) / .12)), sc = .9 + .1 * easeOutBack(clamp(lt / .3));
+    if (s.chip) {
+      ox.save(); ox.font = fontCss('review', W * .05); const w = ox.measureText(s.chip).width; ox.globalAlpha = a;
+      ox.fillStyle = col.bg === '#ffffff' ? '#111' : col.bg; ox.beginPath(); ox.roundRect ? ox.roundRect(W * .06, H * .1, w + W * .05, W * .085, W * .02) : ox.rect(W * .06, H * .1, w + W * .05, W * .085); ox.fill();
+      ox.fillStyle = col.bg === '#ffffff' ? '#fff' : col.fg; ox.textBaseline = 'middle'; ox.fillText(s.chip, W * .085, H * .1 + W * .0445); ox.restore();
+    }
+    if (!s.cap) continue;
+    const px = W * (s.role === 'hook' ? .068 : last ? .064 : .052), maxW = W * (s.role === 'hook' ? .8 : .72), cx = s.role === 'body' && s.zy > .5 ? W * .47 : W / 2;
+    const h = drawBoxText(ox, s.cap, cx, s.zy * H, px, maxW, col, tone, a, sc);
+    if (last && plan.pill) {
+      const k = clamp((lt - .35) / .25), ph = ((t % beat) / beat), pulse = 1 + .06 * (1 - ph) ** 3;
+      drawBoxText(ox, plan.pill, W / 2, s.zy * H + h / 2 + W * .1, W * .046, W * .8, { bg: '#ffffff', fg: '#111111' }, tone, k, pulse * (.9 + .1 * easeOutBack(k)));
+    }
+  }
+}
+
+/* ================= Phát / xuất ================= */
+function pickMime() {
+  const list = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4',
+    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+let runId = 0, glCache = null, exporting = false;
+async function run(plan, o, { record = false, from = 0 } = {}) {
+  const id = ++runId, W = 1080, H = 1920, cv = $('#cv');
+  const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const cx = comp.getContext('2d');
+  const ovc = document.createElement('canvas'); ovc.width = W; ovc.height = H; const ox = ovc.getContext('2d');
+  if (glCache === null) { try { glCache = makeGL(cv) || false; } catch (e) { console.warn('WebGL lỗi', e); glCache = false; } }
+  const glDraw = glCache || null, out2d = glDraw ? null : cv.getContext('2d');
+  const segs = plan.segs, T = plan.T, mus = music && music.info && music.buffer ? music.info : null;
+  await ensureFonts();
+  if (id !== runId) return null;
+  const rt = segs.map(() => ({}));
+  const prep = i => rt[i].p || (rt[i].p = (async () => {
+    const s = segs[i], r = rt[i];
+    if (s.m.type === 'image') { r.el = s.m.img; r.ready = true; return; }
+    const v = await loadVideo(s.m.url); r.el = v;
+    const off = Math.max(0, from - s.vs) * s.speed;
+    await seek(v, Math.min(s.s.s1, s.src + off)); r.ready = true;
+  })().catch(e => console.warn(e)));
+  const firstI = Math.max(0, segs.findIndex(s => s.ve > from));
+  await prep(firstI); if (segs[firstI + 1]) await prep(firstI + 1);
+  if (id !== runId) { rt.forEach(r => r.el && r.el.tagName === 'VIDEO' && freeVideo(r.el)); return null; }
+
+  let actx = null, src = null, gain = null, rec = null, chunks = [], stopped = null, mime = '';
+  if (mus) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    src = actx.createBufferSource(); src.buffer = music.buffer; src.loop = true;
+    gain = actx.createGain(); src.connect(gain); gain.connect(actx.destination);
+  }
+  if (record) {
+    const stream = cv.captureStream(30);
+    if (actx) { const dest = actx.createMediaStreamDestination(); gain.connect(dest); stream.addTrack(dest.stream.getAudioTracks()[0]); }
+    mime = pickMime();
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 10e6 } : { videoBitsPerSecond: 10e6 });
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    stopped = new Promise(r => rec.onstop = r);
+  }
+  function drawAt(t) {
+    cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+    let g = null;
+    segs.forEach((s, i) => {
+      const r = rt[i];
+      if (t < s.vs || t >= s.ve) {
+        if (t >= s.ve + .2 && r.el && s.m.type === 'video' && !r.freed) { freeVideo(r.el); r.freed = true; }
+        return;
+      }
+      if (!r.started) { r.started = true; for (let j = i; j <= i + 2 && j < segs.length; j++) prep(j); }
+      if (!r.ready) return;
+      if (s.m.type === 'video' && !r.playing) { r.playing = true; r.el.defaultPlaybackRate = r.el.playbackRate = s.speed; r.el.play().catch(() => {}); }
+      const lt = t - s.vs, p = lt / (s.ve - s.vs), al = s.xin && lt < s.xin ? lt / s.xin : 1;
+      cx.globalAlpha = al;
+      if (s.m.type === 'image') drawCover(cx, r.el, s.m.w, s.m.h, W, H, 1.02 + .1 * p, (i % 2 ? -1 : 1) * p * W * .025);
+      else drawCover(cx, r.el, r.el.videoWidth || s.m.w, r.el.videoHeight || s.m.h, W, H, 1, 0);
+      g = g ? lerpG(g, s.g, al) : s.g;
+    });
+    cx.globalAlpha = 1;
+    drawOverlays(ox, t, plan, o, W, H);
+    const black = from === 0 && t < .2 ? 1 - t / .2 : 0;
+    if (glDraw) glDraw(comp, ovc, g || CLEAN, black, t);
+    else { out2d.drawImage(comp, 0, 0); out2d.drawImage(ovc, 0, 0); }
+    if (window.SP.onFrame) window.SP.onFrame(t, cv);
+  }
+  drawAt(from);
+  if (rec) rec.start(250);
+  const lead = .15;
+  if (actx) {
+    await actx.resume();
+    const at = actx.currentTime + lead;
+    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(1, at + .05);
+    gain.gain.setValueAtTime(1, at + Math.max(.1, T - from - 1.2)); gain.gain.linearRampToValueAtTime(0, at + T - from);
+    src.start(at, (mus.offset + from) % music.buffer.duration);
+  }
+  const t0 = performance.now() + lead * 1000;
+  let cancelled = false;
+  await new Promise(resolve => {
+    (function frame() {
+      if (id !== runId && !record) { cancelled = true; return resolve(); }
+      const t = from + (performance.now() - t0) / 1000;
+      if (t >= T) return resolve();
+      if (t >= from) { drawAt(t); if (record) progress((t - from) / (T - from)); highlightSeg(t); }
+      requestAnimationFrame(frame);
+    })();
+  });
+  if (rec) rec.stop();
+  if (src) try { src.stop(); } catch (e) {}
+  if (stopped) await stopped;
+  rt.forEach(r => { if (r.el && r.el.tagName === 'VIDEO') freeVideo(r.el); });
+  if (actx) actx.close();
+  if (!cancelled) highlightSeg(-1);
+  return record ? { blob: new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] }), mime } : null;
+}
+function startPreview(from = 0) {
+  if (!P || exporting) return;
+  $('#out').classList.add('hidden'); $('#cv').classList.remove('hidden'); $('#dlRow').classList.add('hidden');
+  run(P, opts(), { from }).catch(e => console.warn(e));
+}
+$('#play').onclick = () => startPreview(0);
+$('#variant').onclick = () => { variant++; edits.clear(); requestRebuild(); };
+$('#export').onclick = async () => {
+  if (busy || !P) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { status('Trình duyệt này không xuất được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.'); return; }
+  busy = exporting = true; setBtns(); runId++;
+  try {
+    $('#out').classList.add('hidden'); $('#cv').classList.remove('hidden'); $('#dlRow').classList.add('hidden');
+    status(`Đang xuất video ${P.T.toFixed(1)}s… Giữ tab này mở (khoảng ${Math.ceil(P.T)} giây).`);
+    const { blob, mime } = await run(P, opts(), { record: true });
+    progress(1);
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    const url = lastUrl = URL.createObjectURL(blob), ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const nm = fold(getInfo().name || 'san-pham').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'san-pham';
+    const name = `review_${nm}_${variant + 1}.${ext}`;
+    const out = $('#out'); out.src = url; out.classList.remove('hidden'); $('#cv').classList.add('hidden');
+    const dl = $('#dl'); dl.href = url; dl.download = name; $('#dlRow').classList.remove('hidden');
+    const file = new File([blob], name, { type: blob.type }), sh = $('#share');
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.classList.remove('hidden'); sh.onclick = () => navigator.share({ files: [file] }).catch(() => {}); } else sh.classList.add('hidden');
+    status(`✅ Đã xuất ${P.T.toFixed(1)}s · ${P.segs.length} cảnh · ${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()} 1080×1920`);
+  } catch (e) { console.error(e); status('Lỗi khi xuất: ' + e.message); }
+  busy = exporting = false; setBtns();
+};
+function setBtns() { const has = !!P; $('#play').disabled = $('#variant').disabled = $('#export').disabled = busy || !has; }
+
+/* ================= Điều phối ================= */
+async function analyzeAll() {
+  const todo = media.filter(m => !m.ready && !m.failed);
+  if (!todo.length) return;
+  if (!AI.tried) {
+    status('Đang khởi động AI nhận diện cảnh…');
+    if (!(await loadAI())) $('#shotHint').textContent = '⚠️ Không tải được AI nhận diện cảnh (có thể do mất mạng ở lần đầu). App vẫn chọn cảnh theo độ nét, độ sáng và chuyển động. Hãy kiểm tra nhãn từng cảnh.';
+  }
+  for (let i = 0; i < todo.length; i++) {
+    const m = todo[i];
+    status(`Đang xem ${m.type === 'image' ? 'ảnh' : 'clip'} ${i + 1}/${todo.length}: ${m.name}`);
+    try { await analyzeMedia(m, p => progress((i + p) / todo.length)); }
+    catch (e) { console.warn(m.name, e); m.failed = true; m.ready = true; }
+    renderShots();
+  }
+}
+let fullAgain = false;
+function requestRebuild(reclassify = false) {
+  if (reclassify) fullAgain = true;
+  if (busy) { again = true; return; }
+  pipeline();
+}
+async function pipeline() {
+  if (busy) { again = true; return; }
+  busy = true; setBtns(); runId++;
+  try {
+    do {
+      again = false; fullAgain = false;
+      await analyzeAll();
+      await readBriefs();
+      finalize(); renderShots();
+      await runOCRAll();
+      fillInfo();
+      if (!again) await rebuild();
+    } while (again);
+  } catch (e) { console.error(e); status('Lỗi: ' + e.message); }
+  busy = false; setBtns();
+  if (P) startPreview(0);
+}
+async function rebuild() {
+  if (!shots.some(s => !s.off)) { P = null; renderTimeline(); status(media.length ? 'Không còn cảnh nào để dựng.' : 'Chưa có video nào.'); return; }
+  const o = opts(), mus = await prepareMusic(o.T);
+  progress(0); status('Đang chọn cảnh và mối nối…');
+  await new Promise(r => setTimeout(r, 0));
+  P = buildPlan(o, mus);
+  if (!P) { status('Chưa đủ cảnh để dựng.'); renderTimeline(); return; }
+  assignCaptions(P, o); placeCaptions(P);
+  renderTimeline(); renderShots(); genPost();
+  const joins = P.segs.slice(1).reduce((a, s) => (a[s.join] = (a[s.join] || 0) + 1, a), {});
+  const jt = [['hand', 'tay lướt'], ['motion', 'khớp chuyển động'], ['match', 'khớp vị trí/màu'], ['cut', 'cắt beat'], ['fade', 'mờ nhẹ']].filter(([k]) => joins[k]).map(([k, n]) => `${joins[k]} ${n}`).join(' · ');
+  status(`🎬 Bản dựng ${P.T.toFixed(1)}s · ${P.segs.length} cảnh · ${NICHES[niche].n}${mus ? ` · ${mus.bpm} BPM` : ' · không nhạc'}\nMối nối: ${jt}` +
+    (P.short ? `\n⚠️ Tư liệu chỉ đủ cho khoảng ${P.T.toFixed(0)}s (bạn chọn ${P.wanted}s). Thêm clip để dài hơn.` : '') + '\nBấm “⬇️ Xuất video” để lưu MP4.');
+}
+
+window.SP = { media, shots, briefs, OCR, get plan() { return P; }, addFiles, pipeline, opts, extractInfo, getInfo, run, get niche() { return niche; } };   // để gỡ lỗi
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
