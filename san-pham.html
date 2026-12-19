@@ -57,6 +57,7 @@ input[type=range]{width:100%}
 .seg img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:#111}
 .seg .meta{font-size:12px;color:var(--mut);margin-bottom:4px}
 .seg .meta b{color:var(--txt)}
+.seg .jn{font-size:11px;color:var(--mut);margin:-2px 0 4px}.seg .jn select{font-size:11px;padding:1px 4px;border-radius:6px;background:var(--panel);color:inherit;border:1px solid var(--line)}
 .seg textarea{padding:6px 8px;font-size:13px;min-height:34px}
 .seg .tools{display:flex;flex-direction:column;gap:4px}
 .seg .tools button{border:0;background:#2a2f3a;color:var(--txt);border-radius:6px;cursor:pointer;padding:4px 8px;font-size:13px}
@@ -98,6 +99,8 @@ button.btn:disabled{opacity:.45;cursor:default}
     <input type="file" id="dirIn" webkitdirectory multiple hidden>
     <div class="files" id="music"></div>
     <div class="files" id="briefList"></div>
+    <input type="file" id="briefIn" multiple hidden accept=".pdf,.docx,.txt,.md,.csv">
+    <div class="pick"><button class="btn" id="reread" title="Sửa file giới thiệu xong thì bấm để app đọc lại và cập nhật phụ đề">🔄 Đọc lại file giới thiệu</button></div>
   </div>
 
   <div class="card">
@@ -314,6 +317,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '
 const media = [], briefs = [], shots = [];
 const shotPrefs = new Map();   // id → {off, type} do người dùng chỉnh
 const edits = new Map();       // khoá cảnh → phụ đề người dùng sửa
+const joinPrefs = new Map();   // khoá cảnh → kiểu nối người dùng chọn
 const auto = {};               // giá trị app tự điền lần trước
 let music = null, variant = 0, P = null, busy = false, again = false, lastUrl = null, niche = 'cos', detected = {}, brandAuto = '';
 const OCR = { lines: [], done: new Set(), w: undefined, texts: [] };
@@ -363,27 +367,78 @@ function addFiles(list) {
   for (const f of list) {
     const k = kindOf(f); if (!k) continue;
     if (k === 'audio') { music = { file: f }; added++; continue; }
-    if (k === 'brief') { if (!briefs.some(b => b.name === f.name && b.file.size === f.size)) { briefs.push({ file: f, name: f.name }); added++; } continue; }
+    if (k === 'brief') { if (!briefs.some(b => b.file && b.name === f.name && b.file.size === f.size)) { briefs.push({ file: f, name: f.name, h: f._h || null }); added++; } continue; }
     if (media.some(m => m.name === f.name && m.file.size === f.size)) continue;
     media.push({ id: 'm' + (++mid), file: f, name: f.name, type: k, url: URL.createObjectURL(f) }); added++;
   }
   if (!added) return;
   renderFiles(); renderShots(); pipeline();
 }
+const dirHandles = [];   // thư mục đã cấp quyền (File System Access) → đọc lại được bản mới nhất
+async function walkHandle(d, out = []) {
+  for await (const [name, h] of d.entries()) {
+    if (name.startsWith('.')) continue;
+    if (h.kind === 'file') { try { const f = await h.getFile(); f._h = h; out.push(f); } catch (e) {} }
+    else await walkHandle(h, out);
+  }
+  return out;
+}
 async function filesFromDrop(dt) {
+  // phải xin handle ngay trong sự kiện drop (trước mọi await)
+  const hp = [...dt.items].map(i => i.kind === 'file' && i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : null);
   const entries = [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-  if (!entries.length) return [...dt.files];
+  const keepHandles = async files => {
+    for (const p of hp) { const h = p && await p; if (!h) continue; if (h.kind === 'directory') { if (!dirHandles.some(d => d.name === h.name)) dirHandles.push(h); } else { const f = files.find(x => x.name === h.name && !x._h); if (f) f._h = h; } }
+    return files;
+  };
+  if (!entries.length) return keepHandles([...dt.files]);
   const out = [];
   const walk = async e => {
     if (e.isFile) { try { out.push(await new Promise((r, j) => e.file(r, j))); } catch (x) {} }
     else if (e.isDirectory) { const rd = e.createReader(); let b; do { b = await new Promise((r, j) => rd.readEntries(r, j)); for (const x of b) await walk(x); } while (b.length); }
   };
   for (const e of entries) await walk(e);
-  return out;
+  return keepHandles(out);
 }
 $('#drop').onclick = () => $('#fileIn').click();
 $('#pickFiles').onclick = () => $('#fileIn').click();
-$('#pickDir').onclick = () => $('#dirIn').click();
+$('#pickDir').onclick = async () => {
+  if (!window.showDirectoryPicker) return $('#dirIn').click();
+  try { const d = await showDirectoryPicker({ id: 'autocut-sp', mode: 'read' }); dirHandles.push(d); addFiles(await walkHandle(d)); }
+  catch (e) { if (e.name !== 'AbortError') $('#dirIn').click(); }
+};
+// Đọc lại file giới thiệu (sau khi bạn sửa file): lấy bản mới nhất, điền lại các ô app tự điền (ô bạn đã sửa giữ nguyên)
+async function rereadBriefs(picked = null) {
+  if (busy) { status('Đợi app phân tích xong rồi bấm “Đọc lại file”.'); return; }
+  const btn = $('#reread'); btn.disabled = true; btn.textContent = '⏳ Đang đọc lại…';
+  try {
+    const fresh = new Map();
+    for (const d of dirHandles) { try { for (const f of await walkHandle(d)) if (kindOf(f) === 'brief') fresh.set(f.name, f); } catch (e) {} }
+    if (picked) for (const f of picked) fresh.set(f.name, f);
+    const stale = [];
+    for (const b of briefs) {
+      if (!b.file) continue;                       // ý từ ảnh chụp: không có file để đọc lại
+      let f = fresh.get(b.name);
+      if (!f && b.h) { try { f = await b.h.getFile(); f._h = b.h; } catch (e) {} }
+      if (!f) { try { await b.file.slice(0, 1).arrayBuffer(); f = b.file; } catch (e) { stale.push(b); } }   // file đã bị sửa → trình duyệt không cho đọc bản cũ
+      if (f) { b.file = f; b.h = f._h || b.h; b.text = null; b.err = null; fresh.delete(b.name); }
+    }
+    for (const f of fresh.values()) briefs.push({ file: f, name: f.name, h: f._h || null });
+    if (!picked && (stale.length || !briefs.some(b => b.file))) {
+      status(stale.length ? `File “${stale.map(b => b.name).join(', ')}” đã được sửa — chọn lại file đó để app đọc bản mới.` : 'Chưa có file giới thiệu — chọn file PDF / Word / TXT.');
+      $('#briefIn').click(); return;
+    }
+    renderFiles();
+    await readBriefs();
+    fillInfo();
+    if (P) { assignCaptions(P, opts()); placeCaptions(P); renderTimeline(); genPost(); }
+    const I = getInfo(), n = briefs.filter(b => b.file && !b.err).length;
+    status(`🔄 Đã đọc lại ${n} file giới thiệu.\nTên: ${I.name || '—'} · Điểm nổi bật: ${I.h.length ? I.h.join(' / ') : '—'}${I.price ? ' · Giá: ' + I.price : ''}`);
+  } catch (e) { console.error(e); status('Lỗi khi đọc lại file: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '🔄 Đọc lại file giới thiệu'; }
+}
+$('#reread').onclick = () => rereadBriefs();
+$('#briefIn').onchange = e => { const fs = [...e.target.files].filter(f => kindOf(f) === 'brief'); e.target.value = ''; if (fs.length) rereadBriefs(fs); };
 $('#fileIn').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('#dirIn').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
@@ -540,6 +595,10 @@ async function sampleFrame(src, w, h, prev, dt, withClip) {
       e /= c; if (!dx && !dy) d0 = e; if (e < best - 1e-6 || (e <= best + 1e-6 && Math.abs(dx) + Math.abs(dy) < Math.abs(bx) + Math.abs(by))) { best = e; bx = dx; by = dy; }
     }
     f.mv = [-bx / SW / dt, -by / SH / dt]; f.res = best / 255; f.diff = d0 / 255;
+    // vùng có chuyển động riêng (tay / sản phẩm đang được thao tác) sau khi trừ chuyển động máy
+    let mx = 0, my = 0, mn = 0;
+    for (let y = R; y < SH - R; y++) for (let x = R; x < SW - R; x++) { const e = Math.abs(small[y * SW + x] - prev[(y + by) * SW + x + bx]); if (e > 18) { mx += x * e; my += y * e; mn += e; } }
+    f.mc = mn > 400 ? [mx / mn / SW, my / mn / SH] : null;
   }
   if (withClip) {
     tc.width = 150; tc.height = 200; const sc = Math.max(150 / w, 200 / h);
@@ -598,7 +657,10 @@ async function analyzeMedia(m, onP) {
     const jit = p ? Math.hypot(x.mv[0] - p.mv[0], x.mv[1] - p.mv[1]) : 0;
     x.stable = 1 - clamp(jit / 1.5);
     x.occ = Math.max(0, ...m.occEv.filter(e => Math.abs(e.t - x.t) < .3).map(e => e.k));
+    const dt = p ? x.t - p.t : 1;
+    x.am = p && x.mc && p.mc ? [(x.mc[0] - p.mc[0]) / dt, (x.mc[1] - p.mc[1]) / dt] : [0, 0];
   });
+  S.forEach((x, i) => { const a = S[i - 1] || x, b = S[i + 1] || x; x.ae = (a.res + 2 * x.res + b.res) / 4; x.me = x.ae + .04 * Math.hypot(x.mv[0], x.mv[1]); });
   m.ranges = splitShots(m);
   m.thumb = (S.filter(x => x.thumb).sort((a, b) => (b.q ?? b.sharp) - (a.q ?? a.sharp))[0] || {}).thumb;
   m.ready = true;
@@ -887,6 +949,20 @@ function normPrice(m) {
   if (unit === 'k' || unit.startsWith('ngh') || unit.startsWith('ng')) return num + 'K';
   return num >= 1000 && num % 1000 === 0 ? (num / 1000).toLocaleString('vi-VN') + 'K' : num.toLocaleString('vi-VN') + 'đ';
 }
+// Tách các ý viết liền trong một câu/đoạn: "giúp cấp ẩm, làm sáng da và mờ thâm" → 3 ý
+const BENEFIT_RE = /(giúp|cấp ẩm|dưỡng|làm sáng|sáng da|mờ thâm|giảm|ngừa|chống|bổ sung|hỗ trợ|phục hồi|nuôi dưỡng|tăng cường|kiềm dầu|se khít|làm dịu|thấm nhanh|không bết|không chứa|an toàn|lành tính|thơm|giòn|mềm|ngon|đậm vị|ít ngọt|tiện lợi|nhỏ gọn|chính hãng|bền|chống tràn|dịu nhẹ|không cay mắt)/i;
+function splitIdeas(text) {
+  let t = text.replace(/^[\-•*·✓✔+►▪◦●○\d.)\s]+/, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^.{0,40}?\b(giúp|có tác dụng|có công dụng|có khả năng|mang lại|cho)\s+(bạn\s+|da\s+(?=bạn))?/i, '');
+  const raw = t.split(/\s*[;；]\s*|\s*,\s*(?!\d)|\.\s+|\s*\/\s*(?=\p{L})/u);
+  const parts = [];
+  for (const r of raw) {
+    // "và/cùng/đồng thời" chỉ tách khi hai vế đều là cụm ý (≥2 từ) — tránh tách "Niacinamide và HA"
+    const sub = r.split(/\s+(?:và|cùng với|đồng thời|kèm)\s+/i);
+    if (sub.length > 1 && sub.every(x => x.trim().split(' ').length >= 2)) parts.push(...sub); else parts.push(r);
+  }
+  return parts.map(p => p.replace(/[.!…]+$/, '').trim()).filter(p => { const w = p.split(' ').length; return w >= 2 && w <= 12 && (p.match(/\p{L}/gu) || []).length >= 5 && !PRICE_RE.test(p); }).map(p => cap1(shorten(p)));
+}
 function extractInfo() {
   const out = { name: '', h: [], price: '', offer: '', vol: '', cat: '', src: {} };
   const bt = briefs.map(b => b.text || '').join('\n'), lines = bt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -896,17 +972,27 @@ function extractInfo() {
     if (out.name) out.src.name = 'file';
     let inList = false;
     for (const l of lines) {
-      if (/^(công dụng|ưu điểm|đặc điểm|điểm nổi bật|lợi ích|benefits?|highlights?|tính năng)/i.test(l)) { inList = true; const rest = l.split(/[:：]/)[1]; if (rest && rest.trim().length > 4) out.h.push(shorten(rest)); continue; }
+      if (/^(công dụng|ưu điểm|đặc điểm|điểm nổi bật|lợi ích|benefits?|highlights?|tính năng)/i.test(l)) { inList = true; const rest = l.split(/[:：]/)[1]; if (rest && rest.trim().length > 4) { const ids = /[,;；]|\s(và|đồng thời)\s/.test(rest) ? splitIdeas(rest) : []; if (ids.length >= 2) out.h.push(...ids); else out.h.push(shorten(rest)); } continue; }
       const bullet = /^[\-•*·✓✔+►▪◦●○]|^\d+[.)]\s/.test(l);
       if ((bullet || inList) && l.length > 5 && !PRICE_RE.test(l) && !/^(giá|price|hướng dẫn|cách dùng|thành phần|hsd|nsx)/i.test(l)) out.h.push(shorten(l));
       else if (!bullet && inList && l.length > 60) inList = false;
       if (out.h.length >= 3) break;
     }
+    // Ý viết liền trong đoạn văn (không gạch đầu dòng)
+    if (out.h.length < 3) for (const l of lines) {
+      if (l.length < 25 || /^(giá|price|hướng dẫn|cách dùng|thành phần|hsd|nsx|tên)/i.test(l) || !BENEFIT_RE.test(l)) continue;
+      for (const s of l.split(/(?<=[.!?])\s+/)) {
+        if (!BENEFIT_RE.test(s)) continue;
+        for (const id of splitIdeas(s)) { if (out.h.length >= 3) break; if (!out.h.some(x => fold(x) === fold(id))) out.h.push(id); }
+      }
+      if (out.h.length >= 3) break;
+    }
+    out.h = out.h.slice(0, 3);
     if (out.h.length) out.src.h = 'file';
     for (const l of lines) { const m = l.match(PRICE_RE); if (m && /(giá|price|chỉ|còn|sale|ưu đãi|k\b|đ)/i.test(l)) { out.price = normPrice(m); out.src.price = 'file'; break; } }
     for (const l of lines) {
       if (!/(giảm|sale|voucher|mã|freeship|tặng|ưu đãi|combo|quà|khuyến mãi)/i.test(l) || l.length > 90) continue;
-      const o = shorten(l.replace(PRICE_RE, '').replace(/^[^:：]{0,25}[:：]\s*/, ''), 50);
+      const o = shorten(l.replace(PRICE_RE, '').replace(/^[^:：]{0,25}[:：]\s*/, '').replace(/^\s*(giá\s*(chỉ|ưu đãi|sale|gốc|bán)?\s*(còn|có)?|chỉ\s*còn|chỉ)\s*[,.;\-–]?\s*/i, '').replace(/^[\s,.;\-–]+/, ''), 50);
       if ((o.match(/\p{L}/gu) || []).length >= 4) { out.offer = cap1(o); out.src.price = 'file'; break; }
     }
   }
@@ -970,7 +1056,7 @@ function getInfo() {
   let price = '', offer = raw;
   if (pm) { price = pm[0].replace(/\s+/g, ''); offer = raw.replace(pm[0], '').replace(/^[\s·\-|,–:]+|[\s·\-|,–:]+$/g, ''); }
   const name = v('pName');
-  return { name: name.length > 34 ? name.slice(0, 34).replace(/\s+\S*$/, '') : name, h: ['pH1', 'pH2', 'pH3'].map(v).filter(Boolean),
+  return { name: name.length > 34 ? name.slice(0, 34).replace(/\s+\S*$/, '') : name, h: ['pH1', 'pH2', 'pH3'].map(v).map(x => x.replace(/[.。]+$/, '')).filter(Boolean),
     price, offer, vol: detected.vol || '', cat: detected.cat || NICHES[niche].cat, kat: detected.cat || '' };
 }
 
@@ -1025,178 +1111,338 @@ function unitLen(mus) {
 /* ================= Chọn đoạn & mối nối ================= */
 const inRange = (S, a, b) => S.filter(x => x.t >= a - 1e-6 && x.t <= b + 1e-6);
 const nearest = (S, t) => S.reduce((p, x) => Math.abs(x.t - t) < Math.abs(p.t - t) ? x : p, S[0]);
-function overlaps(list, a, b) { return (list || []).some(([x, y]) => a < y - .15 && b > x + .15); }
-function mkWin(s, a, len, speed, sc, tag) {
-  const S = s.samples, inn = inRange(S, a, a + len);
-  const first = inn[0] || nearest(S, a), last = inn[inn.length - 1] || nearest(S, a + len);
-  return { s, a, len, speed, sc, eOcc: tag === 'e', sOcc: tag === 's',
-    mvS: first.mv, mvE: last.mv, salS: [first.sx, first.sy], salE: [last.sx, last.sy], rgbS: first.rgb, rgbE: last.rgb };
-}
-function winScore(s, a, len) {
-  const S = s.samples; let inn = inRange(S, a, a + len); if (!inn.length) inn = [nearest(S, a + len / 2)];
-  const q = inn.reduce((p, x) => p + x.Q, 0) / inn.length;
-  const occ = Math.max(0, ...inn.filter(x => x.t > a + .3 && x.t < a + len - .3).map(x => x.occ));
-  return q - .6 * occ;
-}
-// Các đoạn ứng viên của một cảnh: đẹp nhất, kết thúc đúng lúc tay lướt, bắt đầu ngay sau tay lướt
-function wins(s, len, used, jit = 0) {
-  if (s.m.type === 'image') return overlaps(used.get(s), 0, len) ? [] : [mkWin(s, 0, len, 1, s.samples[0].Q + jit, '')];
-  const L = s.s1 - s.s0; let speed = 1;
-  if (L < len + .1) { speed = (L - .1) / len; if (speed < .72) return []; }
-  const sl = len * speed, step = Math.max(.2, sl / 6), c = [];
-  for (let a = s.s0 + .05; a + sl <= s.s1 - .05 + 1e-6; a += step) c.push([a, '']);
-  if (!c.length) c.push([s.s0 + .05, '']);
-  for (const te of s.occEv) { c.push([te - sl, 'e']); c.push([te, 's']); }
-  const out = [];
-  for (const [a, tag] of c) {
-    if (a < s.s0 - 1e-6 || a + sl > s.s1 + 1e-6 || overlaps(used.get(s), a, a + sl)) continue;
-    out.push(mkWin(s, a, sl, speed, winScore(s, a, sl) + jit, tag));
-  }
-  out.sort((x, y) => y.sc - x.sc);
-  const pick = [], add = w => { if (w && !pick.includes(w) && pick.length < 4) pick.push(w); };
-  add(out[0]); add(out.find(w => w.eOcc)); add(out.find(w => w.sOcc)); add(out.find(w => !w.eOcc && !w.sOcc && Math.abs(w.a - out[0].a) > sl * .5));
-  return pick;
-}
+const median = a => { const b = [...a].sort((p, q) => p - q); return b.length ? b[Math.floor(b.length / 2)] : 0; };
 const vlen = v => Math.hypot(v[0], v[1]);
-function trans(A, B) {
+const cosv = (a, b) => { const la = vlen(a), lb = vlen(b); return la && lb ? (a[0] * b[0] + a[1] * b[1]) / (la * lb) : 0; };
+const cosEmb = (a, b) => { if (!a || !b) return 0; let d = 0; for (let i = 0; i < 512; i++) d += a[i] * b[i]; return d; };
+const ZMAX = 1.15, SPMIN = .8, SPMAX = 1.25, MIN_SEG = 1.2, MAX_SEG = 4.6, END_MIN = 2.4, END_MAX = 4.6;
+// Nhóm mạch kể: 0 = mở đầu (mở hộp), 1 = giữa, 2 = cuối (kết quả, trước/sau, ăn thử…)
+const GROUPS = {
+  cos:  { unbox: 0, result: 2, before: 2, after: 2 },
+  food: { unbox: 0, open: 0, dish: 2, eat: 2 },
+  baby: { unbox: 0, baby: 2 },
+};
+const grpOf = t => GROUPS[niche][t] ?? 1;
+const HANDS = new Set(['unbox', 'open', 'hold', 'texture', 'apply', 'cook', 'eat', 'mom', 'baby', 'material', 'closeup']);
+const kOf = m => { const sc = Math.max(1080 / m.w, 1920 / m.h); return [m.w * sc / 1080, m.h * sc / 1920]; };
+
+// Điểm vào / ra tự nhiên của một cảnh và các "mảnh" cắt ghép từ chúng
+function shotPieces(s) {
+  if (s._pcs) return s._pcs;
+  const S = s.samples, m = s.m;
+  const feat = (x, tag) => ({ tag, t: x.t, mv: x.mv, am: x.am, me: x.me, sal: [x.sx, x.sy], sa: x.sa, rgb: x.rgb });
+  if (m.type === 'image') {
+    const x = S[0], f = { ...feat(x, 'calm'), mv: [0, 0], am: [0, 0], me: 0 };
+    return s._pcs = [{ id: s.id + ':img', s, a: 0, e: 0, img: true, sc: x.Q, pin: f, pout: f }];
+  }
+  let lo = s.s0, hi = s.s1;
+  if (m.dur >= 3) { if (s.s0 < .3) lo = Math.max(lo, .5); if (s.s1 > m.dur - .3) hi = Math.min(hi, m.dur - .5); }   // bỏ lúc bấm quay
+  if (hi - lo < MIN_SEG * SPMIN) { lo = s.s0; hi = s.s1; }
+  const p80 = [...S.map(x => x.sharp)].sort((a, b) => a - b)[Math.floor(S.length * .8)] || 0;
+  const medE = median(S.map(x => x.me)), th = Math.max(.02, medE * 1.3);
+  S.forEach(x => {
+    x.soft = x.sharp < .55 * p80;                                                   // đang lấy nét / nhoè
+    x.edge = x.sx < .12 || x.sx > .88 || x.sy < .08 || x.sy > .92 || x.sa < .02;     // sản phẩm sắp ra khỏi khung
+    x.act = x.ae > th;
+  });
+  const acts = []; let st = -1;
+  S.forEach((x, i) => {
+    if (x.act && st < 0) st = i;
+    if (st >= 0 && (!x.act || i === S.length - 1)) { const e = x.act ? i : i - 1; if (S[e].t - S[st].t >= .4) acts.push({ a: S[st].t - .1, b: S[e].t + .1, i0: st, i1: e }); st = -1; }
+  });
+  s.acts = acts;
+  const pts = [];
+  const add = (t, io, tag) => { if (t < lo - 1e-6 || t > hi + 1e-6) return; t = clamp(t, lo, hi); if (pts.some(p => p.io === io && Math.abs(p.t - t) < .15)) return; pts.push({ t, io, tag }); };
+  for (const te of s.occEv) { add(te, 'in', 'occ'); add(te, 'out', 'occ'); }
+  for (const A of acts) {
+    add(A.a, 'in', 'actS'); add(A.a, 'out', 'actS'); add(A.b, 'out', 'actE'); add(A.b, 'in', 'actE');
+    S.slice(A.i0, A.i1 + 1).filter(x => x.t > A.a + .3 && x.t < A.b - .3).forEach((x, k) => { if (k % 2 === 0) { add(x.t, 'in', 'mid'); add(x.t, 'out', 'mid'); } });
+  }
+  S.forEach((x, i) => { const a = S[i - 1], b = S[i + 1]; if (a && b && x.me <= a.me && x.me <= b.me && x.me <= medE) { add(x.t, 'in', 'calm'); add(x.t, 'out', 'calm'); } });
+  add(lo, 'in', 'edge'); add(hi, 'out', 'edge');
+  const inAct = t => acts.some(A => t > A.a + .15 && t < A.b - .15);
+  for (const q of pts) {
+    const i = S.indexOf(nearest(S, q.t)), x = S[i], nx = S[Math.min(S.length - 1, i + 1)], px = S[Math.max(0, i - 1)];
+    if (q.tag !== 'mid' && q.tag !== 'occ' && inAct(q.t)) q.tag = 'mid';
+    let sc = 0;
+    if (x.soft) sc -= .5;
+    if (q.io === 'in' && (x.stable < .6 || nx.stable < .6)) sc -= .4;               // vào đoạn giữa lúc rung
+    if (q.io === 'out' && (x.edge || px.edge)) sc -= .5;                            // dừng khi sản phẩm lố khung
+    if (q.tag === 'calm' || (q.tag === 'actE' && q.io === 'out') || (q.tag === 'actS' && q.io === 'in')) sc += .1;
+    q.sc = sc; q.f = feat(q.tag === 'occ' || q.tag === 'mid' ? x : x, q.tag);
+  }
+  const ins = pts.filter(p => p.io === 'in'), outs = pts.filter(p => p.io === 'out'), out = [];
+  for (const i of ins) for (const o of outs) {
+    const L = o.t - i.t; if (L < MIN_SEG * SPMIN || L > MAX_SEG * SPMAX) continue;
+    const inn = inRange(S, i.t, o.t), X = inn.length ? inn : [nearest(S, (i.t + o.t) / 2)];
+    let sc = X.reduce((a, x) => a + x.Q, 0) / X.length;
+    sc -= .4 * X.filter(x => x.soft).length / X.length;
+    sc -= .6 * Math.max(0, ...X.filter(x => x.t > i.t + .3 && x.t < o.t - .3).map(x => x.occ));
+    if (acts.some(A => A.a >= i.t - .15 && A.b <= o.t + .15)) sc += .12;             // trọn một động tác
+    sc += .5 * (i.sc + o.sc);
+    out.push({ id: `${s.id}:${i.t.toFixed(2)}-${o.t.toFixed(2)}`, s, a: i.t, e: o.t, L, sc, pin: i.f, pout: o.f });
+  }
+  out.sort((a, b) => b.sc - a.sc);
+  const keep = [];
+  for (const p of out) { if (keep.length >= 16) break; if (keep.filter(k => Math.abs(k.a - p.a) < .2).length >= 3) continue; keep.push(p); }
+  s.ins = ins; s.lo = lo; s.hi = hi;
+  return s._pcs = keep;
+}
+// Cách đặt một mảnh vào dòng thời gian tại vị trí b: giữ tốc độ tự nhiên (lệch beat ≤ ½ beat) hoặc chỉnh tốc độ nhẹ cho đúng beat
+function fits(pc, b, beat, endAt) {
+  const out = [];
+  if (pc.img) {
+    if (endAt != null) { const d = endAt - b; if (d >= MIN_SEG - 1e-6 && d <= MAX_SEG) out.push({ d, speed: 1, pen: 0 }); return out; }
+    if (!beat) [1.8, 2.4, 3].forEach(d => out.push({ d, speed: 1, pen: 0 }));
+    else for (let g = Math.ceil((b + MIN_SEG) / beat - 1e-6) * beat; g <= b + 3.2 + 1e-6; g += beat) out.push({ d: g - b, speed: 1, pen: 0 });
+    return out.slice(0, 4);
+  }
+  const L = pc.L;
+  if (endAt != null) { const d = endAt - b, sp = L / d; if (d > 0 && sp >= SPMIN - 1e-6 && sp <= SPMAX + 1e-6) out.push({ d, speed: sp, pen: 1.2 * Math.abs(Math.log(sp)) }); return out; }
+  if (!beat) { if (L >= MIN_SEG && L <= MAX_SEG) out.push({ d: L, speed: 1, pen: 0 }); return out; }
+  const nb = b + L, g = Math.round(nb / beat) * beat, off = Math.abs(nb - g) / beat;
+  if (L >= MIN_SEG && L <= MAX_SEG) out.push({ d: L, speed: 1, pen: off < 1e-3 ? 0 : .08 + .5 * off });
+  for (const gg of new Set([Math.floor(nb / beat) * beat, Math.ceil(nb / beat) * beat])) {
+    const d = gg - b; if (d < MIN_SEG - 1e-6 || d > MAX_SEG || Math.abs(d - L) < 1e-3) continue;
+    const sp = L / d; if (sp >= SPMIN && sp <= SPMAX) out.push({ d, speed: sp, pen: 1.2 * Math.abs(Math.log(sp)) });
+  }
+  return out;
+}
+// Phần lệch vị trí sản phẩm còn lại sau khi tự căn khung (zoom ≤ 15%)
+function posResidual(A, o, B, i) {
+  const [ax, ay] = kOf(A.s.m), [bx, by] = kOf(B.s.m);
+  const outPos = (u, k) => { const p = .5 + (u - .5) * k, m = (k - 1) / 2; return p - clamp(p - .5, -m, m); };
+  const tx = outPos(o.sal[0], ax), ty = outPos(o.sal[1], ay);
+  const reach = (u, k, t) => { const kz = k * ZMAX, m = (kz - 1) / 2, base = .5 + (u - .5) * kz; return Math.max(0, base - m - t, t - (base + m)); };
+  const r = Math.hypot(reach(i.sal[0], bx, tx), reach(i.sal[1], by, ty));
+  const ratio = Math.sqrt(Math.max(1e-3, o.sa * ax * ay) / Math.max(1e-3, i.sa * bx * by));
+  const sz = ratio > ZMAX ? Math.log(ratio / ZMAX) : ratio < 1 ? -Math.log(ratio) : 0;
+  return r + .25 * Math.min(1, sz);
+}
+// Chấm độ tự nhiên của mối nối: đuôi mảnh A → đầu mảnh B (đã tính tốc độ từng đoạn)
+function joinScore(A, sa, B, sb) {
+  const o = A.pout, i = B.pin;
   let sc = 0, kind = 'cut';
-  if (A.eOcc || B.sOcc) { sc += 1; kind = 'hand'; }
-  const la = vlen(A.mvE), lb = vlen(B.mvS);
-  if (la > .15 && lb > .15) {
-    const cos = (A.mvE[0] * B.mvS[0] + A.mvE[1] * B.mvS[1]) / (la * lb);
-    sc += .9 * cos * Math.sqrt(Math.min(la, lb) / Math.max(la, lb));
-    if (cos > .7 && kind === 'cut') kind = 'motion';
-  } else if (la <= .15 && lb <= .15) sc += .25; else sc -= .15;
-  const pos = 1 - clamp(Math.hypot(A.salE[0] - B.salS[0], A.salE[1] - B.salS[1]) / .45);
-  const col = 1 - clamp((Math.abs(A.rgbE[0] - B.rgbS[0]) + Math.abs(A.rgbE[1] - B.rgbS[1]) + Math.abs(A.rgbE[2] - B.rgbS[2])) / .25);
+  if (o.tag === 'occ' || i.tag === 'occ') { sc += 1; kind = 'hand'; }
+  const va = [o.mv[0] * sa, o.mv[1] * sa], vb = [i.mv[0] * sb, i.mv[1] * sb], la = vlen(va), lb = vlen(vb);
+  if (la > .15 && lb > .15) { const c = cosv(va, vb), r = Math.min(la, lb) / Math.max(la, lb); sc += .9 * c * Math.sqrt(r); if (c > .7 && r > .55 && kind === 'cut') kind = 'motion'; }
+  else if (la <= .15 && lb <= .15) sc += .2;
+  else sc -= .3;                                                                     // một bên lia, một bên đứng → giật
+  const midA = o.tag === 'mid', midB = i.tag === 'mid';
+  if (midA && midB) {
+    const c = cosv(o.am, i.am), ra = vlen(o.am) * sa, rb = vlen(i.am) * sb, r = Math.min(ra, rb) / Math.max(ra, rb, 1e-6);
+    if (c > .5 && HANDS.has(A.s.type) && HANDS.has(B.s.type)) { sc += .9 * c * (.5 + .5 * r); if (kind === 'cut' || kind === 'motion') kind = 'action'; } else sc -= .7;
+  } else if (midA) sc -= .6;                                                         // cắt giữa chừng động tác
+  else if (midB) sc -= .4;
+  else if (kind === 'cut' && o.me < .03 && i.me < .03) { sc += .15; kind = 'calm'; }
+  const pos = 1 - clamp(posResidual(A, o, B, i) / .35);
+  const col = 1 - clamp((Math.abs(o.rgb[0] - i.rgb[0]) + Math.abs(o.rgb[1] - i.rgb[1]) + Math.abs(o.rgb[2] - i.rgb[2])) / .25);
   sc += .5 * pos + .4 * col;
   if (kind === 'cut' && pos > .7 && col > .6) kind = 'match';
-  if (A.s === B.s || (A.s.m === B.s.m && Math.abs(B.a - (A.a + A.len)) < 1.5)) sc -= 2;   // tránh nhảy hình cùng một cảnh
   return { sc, kind };
 }
-const reserve = (used, w) => { if (!used.has(w.s)) used.set(w.s, []); used.get(w.s).push([w.a, w.a + w.len]); };
-const cosEmb = (a, b) => { if (!a || !b) return 0; let d = 0; for (let i = 0; i < 512; i++) d += a[i] * b[i]; return d; };
+const sameClip = (A, B) => A.s === B.s || (A.s.m === B.s.m && (B.a < A.e + 5 && B.e > A.a - 5));
+const overlapR = (list, a, e) => list.some(([x, y]) => a < y - .1 && e > x + .1);
+// Độ dài video khớp hết câu nhạc (4 hoặc 2 ô nhịp)
+function phraseT(T, beat) {
+  if (!beat) return T;
+  // câu nhạc 4/4: ưu tiên bội số 8 nhịp nhạc (32 phách), không thì 4 nhịp (16 phách)
+  const p8 = 32 * beat, p4 = 16 * beat;
+  let t = Math.round(T / p8) * p8;
+  if (Math.abs(t - T) > 2.5 || t < 19.5 || t > 60.5) t = Math.round(T / p4) * p4;
+  while (t < 19.5) t += p4; while (t > 60.5) t -= p4;
+  return t < 19.5 ? T : t;
+}
 
 function buildPlan(o, mus) {
   const pool = shots.filter(s => !s.off);
   if (!pool.length) return null;
-  const rand = rng(variant * 7919 + 13), jit = () => variant ? (rand() - .5) * .16 : 0;
-  const beat = mus ? mus.beat : 0;
-  const snap = (x, min) => beat ? Math.max(Math.ceil(min / beat - 1e-6) * beat, Math.round(x / beat) * beat) : Math.max(min, Math.round(x * 10) / 10);
-  const u = unitLen(mus);
-  let T = snap(o.T, 20);
-  const hookLen = snap(2, 1.5), endLen = snap(3, 2.4);
-  const used = new Map(), NI = NICHES[niche];
-
-  // Mở đầu: cảnh đẹp nhất trong nhóm cảnh "bắt mắt"
-  const hookC = pool.map(s => { const w = wins(s, hookLen, used)[0]; if (!w) return null; const pi = NI.hook.indexOf(s.type); return { s, w, sc: w.sc + (pi >= 0 ? .12 - pi * .02 : 0) + jit() }; })
-    .filter(Boolean).sort((a, b) => b.sc - a.sc);
-  if (!hookC.length) return null;
-  const hook = hookC[variant % Math.min(3, hookC.length)]; reserve(used, hook.w);
-  // Kết: cảnh cầm / cận sản phẩm để chèn giá + kêu gọi mua
-  const ec = pool.map(s => { const w = wins(s, endLen, used)[0]; if (!w) return null; const pi = END_PREF.indexOf(s.type); return { s, w, sc: w.sc + (pi >= 0 ? .15 - pi * .02 : -.05) - (s === hook.s ? .3 : 0) + jit() }; })
-    .filter(Boolean).sort((a, b) => b.sc - a.sc);
-  let end = ec[0];
-  if (!end) { const w = mkWin(hook.s, hook.w.a, hook.w.len, hook.w.speed, hook.w.sc, ''); end = { s: hook.s, w }; } else reserve(used, end.w);
-
-  // Thân: N cảnh, mỗi cảnh một ý
-  const bodyT = T - hookLen - endLen;
-  let N = Math.max(1, Math.floor(bodyT / u + 1e-6));
-  const D = Array(N).fill(u);
-  let rem = bodyT - N * u, k = 0;
-  if (beat) { while (rem >= beat - 1e-6) { D[k % N] += beat; rem -= beat; k++; } } else D[0] += rem;
-  D.sort((a, b) => b - a);
-  const items = [], typeCount = new Map(), useCount = new Map();
-  const take = (s, d) => {
-    const w = wins(s, d, used, 0)[0]; if (!w) return false;
-    reserve(used, w); items.push({ s, d, best: w, type: s.type });
-    typeCount.set(s.type, (typeCount.get(s.type) || 0) + 1); useCount.set(s, (useCount.get(s) || 0) + 1);
-    return true;
-  };
-  const bef = pool.find(s => s.type === 'before'), aft = pool.find(s => s.type === 'after');
-  if (bef && aft && N >= 3) { take(bef, D[N - 1]); take(aft, D[N - 2]); }
-  const nTypes = new Set(pool.map(s => s.type)).size;
-  const lens = items.length ? D.slice(0, N - items.length) : D.slice();
-  for (const d of lens) {
-    let best = null;
-    for (const s of pool) {
-      if (s.type === 'before' || s.type === 'after') continue;
-      const w = wins(s, d, used)[0]; if (!w) continue;
-      let sc = w.sc + jit() - .35 * (useCount.get(s) || 0) - .12 * (typeCount.get(s.type) || 0) / Math.max(1, N / nTypes);
-      if (items.some(it => it.s !== s && cosEmb(it.s.emb, s.emb) > .95)) sc -= .25;
-      if (!best || sc > best.sc) best = { s, sc };
-    }
-    if (!best || !take(best.s, d)) break;
+  const rand = rng(variant * 7919 + 13), jit = () => variant ? (rand() - .5) * .2 : 0;
+  const beat = mus ? mus.beat : 0, u = unitLen(mus);
+  const T = phraseT(o.T, beat);
+  const hookLen = beat ? Math.max(Math.ceil(1.6 / beat - 1e-6) * beat, Math.round(2 / beat) * beat) : 2;
+  const pieces = pool.flatMap(s => shotPieces(s).map(p => ({ ...p, sc: p.sc + jit() })));
+  if (!pieces.length) return null;
+  const NI = NICHES[niche];
+  // Mở đầu (hook): mảnh đẹp nhất trong nhóm cảnh bắt mắt, vừa khít hookLen
+  const hc = [];
+  for (const pc of pieces) if (pc.s.type !== 'before' && pc.s.type !== 'after') for (const f of fits(pc, 0, beat, hookLen)) { const pi = NI.hook.indexOf(pc.s.type); hc.push({ pc, f, sc: pc.sc + (pi >= 0 ? .12 - pi * .02 : 0) - f.pen * .5 }); }
+  if (!hc.length) {   // không có mảnh nào vừa khít: lấy đoạn đầu mảnh tốt nhất
+    const pc = pieces.filter(p => !p.img).sort((a, b) => b.sc - a.sc)[0] || pieces[0];
+    hc.push({ pc: pc.img ? pc : { ...pc, e: pc.a + hookLen, L: hookLen, pout: { ...pc.pout, tag: 'edge' } }, f: { d: hookLen, speed: 1, pen: 0 }, sc: pc.sc });
   }
-  const bodyLen = items.reduce((a, it) => a + it.d, 0);
-  const short = bodyLen < bodyT - .05;
-  T = hookLen + bodyLen + endLen;
-  // Mỗi mục tính lại các đoạn ứng viên, không chồng lên đoạn của mục khác cùng cảnh
-  for (const it of items) {
-    const others = new Map(); used.forEach((l, s) => others.set(s, l.filter(([a, b]) => !(Math.abs(a - it.best.a) < 1e-6 && Math.abs(b - (it.best.a + it.best.len)) < 1e-6))));
-    it.wins = wins(it.s, it.d, others); if (!it.wins.length) it.wins = [it.best];
-    it.rank = NI.order.indexOf(it.type); if (it.rank < 0) it.rank = 3;
-  }
-  // Sắp thứ tự: giữ mạch kể chuyện + chọn mối nối tự nhiên nhất (beam search)
-  let units = items.filter(it => it.type !== 'before' && it.type !== 'after').map(it => ({ list: [it] }));
-  const bi = items.find(it => it.type === 'before'), ai = items.find(it => it.type === 'after');
-  if (bi && ai) units.push({ list: [bi, ai] }); else [bi, ai].filter(Boolean).forEach(it => units.push({ list: [it] }));
-  units.forEach(un => { un.rank = un.list[0].rank; un.flex = FLEX.has(un.list[0].type); un.type = un.list[un.list.length - 1].type; });
-  let beam = [{ seq: [], done: new Set(), last: hook.w, maxRank: -1, sc: 0, lastType: hook.s.type }];
-  for (let step = 0; step < units.length; step++) {
+  hc.sort((a, b) => b.sc - a.sc);
+  const H = hc.filter((h, k) => hc.findIndex(x => x.pc.s === h.pc.s) === k)[variant % Math.min(3, hc.length)] || hc[0];
+  const seg0 = { pc: H.pc, d: hookLen, speed: H.f.speed, b0: 0, role: 'hook' };
+  const lenOf = (pc, sp, d) => pc.img ? [0, d] : [pc.a, pc.a + d * sp];
+  const init = { segs: [seg0], b: hookLen, sc: 0, ranges: new Map([[H.pc.s, [lenOf(H.pc, H.f.speed, hookLen)]]]), uses: new Map([[H.pc.s, [0]]]), grp: 0, types: new Map() };
+  const bodyLen = T - hookLen;
+  const finals = [], hist = new Map(); let beam = [init], guard = 0;   // hist: trạng thái tốt nhất theo độ dài (để dự phòng khi thiếu tư liệu)
+  const hasBA = pool.some(s => s.type === 'before') && pool.some(s => s.type === 'after');
+  while (beam.length && guard++ < 60) {
     const next = [];
-    for (const st of beam) units.forEach((un, ui) => {
-      if (st.done.has(ui)) return;
-      const first = un.list[0];
-      for (const w of first.wins) {
-        const ws = [w, ...un.list.slice(1).map(x => x.wins[0])];
-        const pen = un.flex ? 0 : Math.max(0, st.maxRank - un.rank) * .35;
-        const sc = st.sc + ws.reduce((a, x) => a + x.sc, 0) * .6 + .8 * trans(st.last, w).sc - pen - (first.type === st.lastType ? .12 : 0);
-        const done = new Set(st.done); done.add(ui);
-        next.push({ seq: [...st.seq, ...un.list.map((it, i) => ({ it, w: ws[i] }))], done, last: ws[ws.length - 1], maxRank: un.flex ? st.maxRank : Math.max(st.maxRank, un.rank), sc, lastType: un.type });
+    for (const st of beam) {
+      const hk = st.b.toFixed(2) + '|' + st.segs[st.segs.length - 1].pc.s.id, ho = hist.get(hk); if (!ho || st.sc > ho.sc) hist.set(hk, st);
+      const rem = T - st.b;
+      if (rem >= END_MIN - 1e-6 && rem <= END_MAX + 1e-6) finals.push(st);
+      if (rem < END_MIN + MIN_SEG - 1e-6) continue;
+      const last = st.segs[st.segs.length - 1], idx = st.segs.length;
+      const needAfter = hasBA && last.pc.s.type === 'before';
+      for (const pc of pieces) {
+        const s = pc.s;
+        if (needAfter ? s.type !== 'after' : s.type === 'after') continue;          // cặp trước → sau luôn liền nhau
+        if (sameClip(last.pc, pc)) continue;                                        // không 2 đoạn cùng clip liền nhau
+        const us = st.uses.get(s) || [];
+        if (us.some(k => idx - k < 4)) continue;                                    // dùng lại phải cách ≥ 3 cảnh
+        if (s.type === 'before' && st.types.get('before')) continue;               // cặp trước/sau chỉ 1 lần
+        const g = grpOf(s.type);
+        for (const f of fits(pc, st.b, beat)) {
+          if (T - (st.b + f.d) < END_MIN - 1e-6) continue;
+          const [ra, re] = lenOf(pc, f.speed, f.d);
+          if (overlapR(st.ranges.get(s) || [], ra, re)) continue;
+          const j = joinScore(last.pc, last.speed, pc, f.speed);
+          const pos = (st.b - hookLen) / bodyLen;
+          let sc = st.sc + pc.sc * f.d + (j.sc - .45) - f.pen - .15 * Math.abs(Math.log(f.d / u));
+          sc -= .35 * us.length + (s.type === last.pc.s.type ? .12 : 0) + (st.types.get(s.type) || 0) * .05;
+          if (st.segs.some(x => x.pc.s !== s && cosEmb(x.pc.s.emb, s.emb) > .95)) sc -= .2;
+          if (!us.length) sc += .08;
+          if (s.m === last.pc.s.m) sc -= .25;                                       // 2 cảnh khác nhau của cùng 1 file liền nhau: hạn chế
+          if (g < st.grp) sc -= .8;                                                 // giữ mốc mạch kể
+          if (g === 2 && pos < .4 && s.type !== 'before' && s.type !== 'after') sc -= .4;
+          if (g === 0 && pos > .4) sc -= .4;
+          const ranges = new Map(st.ranges); ranges.set(s, [...(ranges.get(s) || []), [ra, re]]);
+          const uses = new Map(st.uses); uses.set(s, [...us, idx]);
+          const types = new Map(st.types); types.set(s.type, (types.get(s.type) || 0) + 1);
+          next.push({ segs: [...st.segs, { pc, d: f.d, speed: f.speed, b0: st.b, role: 'body', j }], b: st.b + f.d, sc, ranges, uses, grp: Math.max(st.grp, g), types });
+        }
       }
-    });
-    next.sort((a, b) => b.sc - a.sc);
-    const seen = new Set(); beam = [];
-    for (const st of next) { const key = [...st.done].sort().join(',') + '|' + st.seq.length + '|' + st.last.a.toFixed(2) + st.last.s.id; if (seen.has(key)) continue; seen.add(key); beam.push(st); if (beam.length >= 24) break; }
-  }
-  beam.forEach(st => st.sc += .8 * trans(st.last, end.w).sc);
-  const order = beam.sort((a, b) => b.sc - a.sc)[0].seq;
-
-  // Dựng danh sách đoạn
-  const segs = []; let b = 0;
-  const push = (role, w, d) => { segs.push({ role, w, s: w.s, m: w.s.m, d, b0: b, b1: b + d, type: role === 'body' ? w.s.type : role }); b += d; };
-  push('hook', hook.w, hookLen);
-  order.forEach(({ it, w }) => push(it.type === 'before' || it.type === 'after' ? it.type : 'body', w, it.d));
-  push('end', end.w, endLen);
-  segs.forEach((s, j) => {
-    s.speed = s.w.speed; s.a = s.w.a; s.key = s.role === 'body' ? `b:${s.s.id}:${s.a.toFixed(1)}` : s.role;
-    if (s.role === 'before' || s.role === 'after') s.key = s.role + ':' + s.s.id;
-    s.join = 'cut'; s.xin = 0;
-    if (j) {
-      const tr = trans(segs[j - 1].w, s.w); s.join = tr.kind; s.tr = tr.sc;
-      const pair = segs[j - 1].role === 'before' && s.role === 'after';
-      if (!pair && tr.kind !== 'hand' && tr.sc < .35) { s.join = 'fade'; s.xin = .2; }
     }
+    next.sort((a, b) => b.sc / (b.b + 1) - a.sc / (a.b + 1));
+    const seen = new Set(); beam = [];
+    for (const st of next) {
+      const l = st.segs[st.segs.length - 1], key = l.pc.id + '|' + st.b.toFixed(2) + '|' + [...st.uses.keys()].map(x => x.id).sort().join(',');
+      if (seen.has(key)) continue; seen.add(key); beam.push(st); if (beam.length >= 36) break;
+    }
+  }
+  // Cảnh kết: điểm vào tự nhiên, dài vừa hết câu nhạc
+  const endFor = st => {
+    const d = T - st.b, last = st.segs[st.segs.length - 1], idx = st.segs.length; let best = null;
+    for (const s of pool) {
+      const us = st.uses.get(s) || [];
+      const needAft = hasBA && last.pc.s.type === 'before';
+      if (us.some(k => idx - k < 4) || (needAft ? s.type !== 'after' : s.type === 'before' || s.type === 'after')) continue;
+      const cands = s.m.type === 'image' ? shotPieces(s) : shotPieces(s).length ? (s.ins || []).map(p => ({ id: s.id + ':end' + p.t.toFixed(2), s, a: p.t, e: p.t + d, L: d, sc: 0, pin: p.f, pout: p.f })) : [];
+      for (const pc of cands) {
+        if (!pc.img && pc.a + d > s.hi + .05) continue;
+        if (sameClip(last.pc, pc)) continue;
+        const [ra, re] = lenOf(pc, 1, d); if (overlapR(st.ranges.get(s) || [], ra, re)) continue;
+        const X = pc.img ? s.samples : inRange(s.samples, ra, re); if (!X.length) continue;
+        const q = X.reduce((a, x) => a + x.Q, 0) / X.length, pi = END_PREF.indexOf(s.type);
+        const j = joinScore(last.pc, last.speed, pc, 1);
+        const sc = q * d + (j.sc - .45) + (pi >= 0 ? .2 - pi * .03 : -.1) - .35 * us.length;
+        if (!best || sc > best.sc) best = { pc, d, sc, j };
+      }
+    }
+    return best;
+  };
+  let bestF = null;
+  for (const st of finals) { const e = endFor(st); if (e && (!bestF || st.sc + e.sc > bestF.tot)) bestF = { st, e, tot: st.sc + e.sc }; }
+  let short = false;
+  if (!bestF) {   // tư liệu không đủ: lấy chuỗi dài nhất rồi gắn cảnh kết
+    short = true;
+    // thử từ chuỗi dài nhất trở xuống; ưu tiên kết đúng câu nhạc (bội số 4 nhịp nhạc)
+    const states = [...hist.values()].sort((a, b) => b.b - a.b), P4 = beat ? 16 * beat : 0, bonus = .15 * ((states[0] || init).b + 3);
+    const ends = st => { const out = []; if (P4) { const t = Math.floor((st.b + END_MAX + 1e-6) / P4) * P4; if (t - st.b >= END_MIN - 1e-6) out.push(t - st.b); }
+      const bl = beat || .5; for (let d = Math.round(3 / bl) * bl; d >= 1.99; d -= bl) if (!out.some(x => Math.abs(x - d) < 1e-6)) out.push(d); return out; };
+    for (const st of states.slice(0, 120)) {
+      for (const d of ends(st)) { const r = endFor({ ...st, b: T - d }); if (r) { const tot = st.b + d, ph = P4 && Math.abs(tot / P4 - Math.round(tot / P4)) < 1e-3; const k = tot + (ph ? bonus : 0); if (!bestF || k > bestF.k) bestF = { st, e: { ...r, d }, k }; break; } }
+      if (bestF && st.b + END_MAX + bonus < bestF.k) break;
+    }
+    if (!bestF) return null;
+  }
+  const st = bestF.st, segs = st.segs.map(x => ({ ...x }));
+  segs.push({ pc: bestF.e.pc, d: bestF.e.d, speed: 1, b0: st.b, role: 'end', j: bestF.e.j });
+  // gán vai trò trước/sau
+  segs.forEach(x => { if (x.role === 'body' && (x.pc.s.type === 'before' || x.pc.s.type === 'after')) x.role = x.pc.s.type; });
+  const plan = { segs, T: st.b + bestF.e.d, beat: beat || .5, short: short || st.b + bestF.e.d < o.T - 2.6, wanted: o.T, beatOn: !!beat, phrase: !!beat && Math.abs((st.b + bestF.e.d) / (16 * beat) - Math.round((st.b + bestF.e.d) / (16 * beat))) < 1e-3 };
+  finishPlan(plan);
+  return plan;
+}
+// Hoàn thiện bản dựng: kiểu nối, căn khung, thời điểm nguồn, chỉnh màu
+function finishPlan(plan) {
+  let b = 0;
+  plan.segs.forEach((s, j) => {
+    s.b0 = b; s.b1 = b + s.d; b = s.b1;
+    s.s = s.pc.s; s.m = s.s.m; s.a = s.pc.img ? 0 : s.pc.a;
+    s.type = s.role === 'body' ? s.s.type : s.role;
+    s.key = s.role === 'body' ? `b:${s.s.id}:${s.a.toFixed(1)}` : s.role === 'before' || s.role === 'after' ? s.role + ':' + s.s.id : s.role;
+    if (s.joinUser === undefined) s.joinUser = joinPrefs.get(s.key);
+    s.xin = 0; s.whip = null; s.auto = 'cut';
+    if (j) {
+      const p = plan.segs[j - 1], jj = joinScore(p.pc, p.speed, s.pc, s.speed);
+      s.j = jj; s.auto = jj.kind;
+      const pair = p.role === 'before' && s.role === 'after';
+      if (pair) s.auto = 'pair';
+      else if (jj.kind !== 'hand' && jj.sc < .4) {
+        const calm = vlen(p.pc.pout.mv) < .15 && vlen(s.pc.pin.mv) < .15 && p.pc.pout.me < .035 && s.pc.pin.me < .035;
+        s.auto = calm ? 'fade' : 'whip';
+      }
+      const eff = s.joinUser && s.joinUser !== 'auto' ? s.joinUser : s.auto;
+      s.join = eff;
+      if (eff === 'fade') s.xin = .2;
+      if (eff === 'whip') { const v = [p.pc.pout.mv[0] * p.speed, p.pc.pout.mv[1] * p.speed]; s.whip = vlen(v) > .15 ? [v[0] / vlen(v), v[1] / vlen(v)] : [-1, 0]; }
+    } else s.join = 'cut';
     s.vs = s.b0 - s.xin; s.ve = s.b1;
     s.src = s.m.type === 'image' ? 0 : Math.max(s.s.s0, s.a - s.xin * s.speed);
   });
-  const plan = { segs, T: b, beat: beat || .5, short, wanted: o.T };
+  plan.T = b;
+  // Tự căn khung: đầu đoạn sau khớp vị trí & cỡ sản phẩm với đuôi đoạn trước
+  let prev = null;
+  for (const s of plan.segs) {
+    const [kx, ky] = kOf(s.m), i = s.pc.pin;
+    let z = 1, tx = .5, ty = .5;
+    const natural = prev && s.join !== 'whip' && s.join !== 'fade' && s.auto !== 'hand';
+    if (natural) {
+      const ratio = Math.sqrt(Math.max(1e-3, prev.outArea) / Math.max(1e-3, i.sa * kx * ky));
+      z = clamp(ratio, 1, ZMAX); tx = lerp(prev.outX, .5, .15); ty = lerp(prev.outY, .5, .15);
+    }
+    const kxz = kx * z, kyz = ky * z, mx = (kxz - 1) / 2, my = (kyz - 1) / 2;
+    s.z = z; s.px = clamp(tx - (.5 + (i.sal[0] - .5) * kxz), -mx, mx); s.py = clamp(ty - (.5 + (i.sal[1] - .5) * kyz), -my, my);
+    const o = s.pc.pout;
+    prev = { outX: .5 + (o.sal[0] - .5) * kxz + s.px, outY: .5 + (o.sal[1] - .5) * kyz + s.py, outArea: o.sa * kxz * kyz };
+  }
   gradeSegs(plan);
-  return plan;
 }
-// Thay một cảnh trong bản dựng bằng cảnh khác
+// Thay một cảnh trong bản dựng bằng cảnh khác (vẫn giữ luật chống lặp và mối nối)
 function swapSeg(seg) {
-  const inPlan = new Set(P.segs.map(s => s.s));
-  const used = new Map(); P.segs.forEach(s => s !== seg && reserve(used, { s: s.s, a: s.a, len: s.d * s.speed }));
-  const cands = shots.filter(s => !s.off && s !== seg.s).map(s => { const w = wins(s, seg.d, used)[0]; return w ? { s, w, sc: w.sc - (inPlan.has(s) ? .3 : 0) } : null; })
-    .filter(Boolean).sort((a, b) => b.sc - a.sc);
+  const k = P.segs.indexOf(seg), prev = P.segs[k - 1], next = P.segs[k + 1], beat = P.beatOn ? P.beat : 0;
+  const near = P.segs.filter((x, i) => x !== seg && Math.abs(i - k) < 4).map(x => x.s);
+  const cands = [];
+  for (const s of shots) {
+    if (s.off || s === seg.s || near.includes(s)) continue;
+    if (seg.role === 'after' && s.type !== 'after' || seg.role === 'before' && s.type !== 'before') continue;
+    if (seg.role !== 'after' && seg.role !== 'before' && (s.type === 'after' || s.type === 'before')) continue;
+    let list = shotPieces(s);
+    if (seg.role === 'end' && s.m.type !== 'image') list = (s.ins || []).filter(p => p.t + seg.d <= s.hi + .05).map(p => ({ id: s.id + ':end', s, a: p.t, e: p.t + seg.d, L: seg.d, sc: .5, pin: p.f, pout: p.f }));
+    for (const pc of list) {
+      const used = P.segs.filter(x => x !== seg && x.s === s).map(x => [x.src, x.src + x.d * x.speed]);
+      for (const f of fits(pc, seg.b0, beat, seg.b1)) {
+        if (overlapR(used, pc.a, pc.a + f.d * f.speed)) continue;
+        if ((prev && sameClip(prev.pc, pc)) || (next && sameClip(pc, next.pc))) continue;
+        const sc = pc.sc * f.d - f.pen + (prev ? joinScore(prev.pc, prev.speed, pc, f.speed).sc : 0) + (next ? joinScore(pc, f.speed, next.pc, next.speed).sc : 0);
+        cands.push({ pc, f, sc });
+      }
+    }
+  }
   if (!cands.length) return false;
-  seg.alt = (seg.alt || 0); const c = cands[seg.alt % cands.length]; seg.alt++;
-  Object.assign(seg, { w: c.w, s: c.s, m: c.s.m, a: c.w.a, speed: c.w.speed, type: seg.role === 'body' ? c.s.type : seg.role });
-  seg.src = seg.m.type === 'image' ? 0 : Math.max(seg.s.s0, seg.a - seg.xin * seg.speed);
-  if (seg.role === 'body') { edits.delete(seg.key); seg.key = `b:${seg.s.id}:${seg.a.toFixed(1)}`; }
-  gradeSegs(P);
+  cands.sort((a, b) => b.sc - a.sc);
+  const uniq = cands.filter((c, i) => cands.findIndex(x => x.pc.s === c.pc.s) === i);
+  seg.alt = seg.alt || 0; const c = uniq[seg.alt % uniq.length]; seg.alt++;
+  edits.delete(seg.key);
+  Object.assign(seg, { pc: c.pc, speed: c.f.speed });
+  if (next) delete next.joinUser;
+  delete seg.joinUser;
+  finishPlan(P);
   return true;
 }
 
@@ -1276,9 +1522,9 @@ function placeCaptions(plan) {
     const S = s.m.type === 'image' ? s.s.samples : inRange(s.s.samples, s.a, s.a + s.d * s.speed);
     const X = S.length ? S : [nearest(s.s.samples, s.a)];
     const g = new Float32Array(GX * GY); X.forEach(x => x.sal.forEach((v, i) => g[i] += v / X.length));
-    const sc = Math.max(W / s.m.w, H / s.m.h), fx = W / (s.m.w * sc), fy = H / (s.m.h * sc);
-    const cost = (y0, y1) => {
-      const sy0 = (y0 - .5) * fy + .5, sy1 = (y1 - .5) * fy + .5, sx0 = (.12 - .5) * fx + .5, sx1 = (.84 - .5) * fx + .5;
+    const [kx, ky] = kOf(s.m), z = s.z || 1, fx = 1 / (kx * z), fy = 1 / (ky * z), ox = s.px || 0, oy = s.py || 0;
+    const cost = (y0, y1) => {   // đổi toạ độ khung ra → toạ độ ảnh gốc (đã tính phóng/dịch khung)
+      const sy0 = (y0 - .5 - oy) * fy + .5, sy1 = (y1 - .5 - oy) * fy + .5, sx0 = (.12 - .5 - ox) * fx + .5, sx1 = (.84 - .5 - ox) * fx + .5;
       let c = 0, a = 0;
       for (let k = 0; k < g.length; k++) {
         const cx0 = (k % GX) / GX, cx1 = cx0 + 1 / GX, cy0 = Math.floor(k / GX) / GY, cy1 = cy0 + 1 / GY;
@@ -1327,7 +1573,8 @@ function renderShots() {
   }
   if (!media.length) box.innerHTML = '<div class="hint">Chưa có cảnh nào.</div>';
 }
-const JOIN = { fade: '· mờ 0,2s', hand: '· nối theo tay lướt', motion: '· khớp chuyển động', match: '· khớp vị trí & màu', cut: '' };
+const JOIN = { hand: 'nối theo tay lướt', action: 'nối theo động tác', motion: 'khớp chuyển động', match: 'khớp vị trí & màu', calm: 'nối lúc tĩnh', pair: 'trước → sau', cut: 'cắt thẳng', whip: 'lia mờ 0,2s', fade: 'mờ chồng 0,2s' };
+const JOIN_OPTS = [['auto', 'Tự động'], ['cut', 'Cắt thẳng'], ['whip', 'Lia mờ'], ['fade', 'Mờ chồng']];
 function thumbAt(s) { const S = s.s.samples.filter(x => x.thumb); if (!S.length) return s.s.thumb || ''; return nearest(S, s.a + s.d * s.speed / 2).thumb; }
 function renderTimeline() {
   const box = $('#timeline'); box.innerHTML = '';
@@ -1335,13 +1582,16 @@ function renderTimeline() {
   P.segs.forEach((s, i) => {
     const row = document.createElement('div'); row.className = 'seg'; row.dataset.i = i;
     const lab = s.role === 'hook' ? '⚡ Mở đầu' : s.role === 'end' ? '🛒 Kết' : `${TYPES[s.type].e} ${TYPES[s.type].n}`;
-    row.innerHTML = `<img src="${thumbAt(s)}"><div><div class="meta"><b>${i + 1}.</b> ${lab} · ${s.d.toFixed(1)}s ${i ? JOIN[s.join] : ''}</div>
+    row.innerHTML = `<img src="${thumbAt(s)}"><div><div class="meta"><b>${i + 1}.</b> ${lab} · ${s.d.toFixed(1)}s</div>
+      ${i ? `<div class="jn">↳ <select data-a="join" title="Kiểu nối với cảnh trước">${JOIN_OPTS.map(([k, n]) => `<option value="${k}" ${(s.joinUser || 'auto') === k ? 'selected' : ''}>${k === 'auto' ? n + ': ' + (JOIN[s.auto] || 'cắt thẳng') : n}</option>`).join('')}</select></div>` : ''}
       <textarea rows="${s.cap.includes('\n') ? 2 : 1}"></textarea></div>
       <div class="tools"><button data-a="alt" title="Đổi câu khác">↻</button><button data-a="swap" title="Đổi sang cảnh khác">⇄</button>${s.role === 'hook' || s.role === 'end' ? '' : '<button data-a="del" title="Bỏ cảnh này">✕</button>'}</div>`;
     const ta = row.querySelector('textarea'); ta.value = s.cap;
     ta.oninput = () => { s.cap = ta.value; edits.set(s.key, ta.value); genPost(); };
     row.querySelector('[data-a=alt]').onclick = () => { s.capIdx = (s.capIdx + 1) % s.pool.length; s.cap = s.pool[s.capIdx]; if (s.role === 'end' && getInfo().offer) s.cap += '\n🎁 ' + getInfo().offer; edits.delete(s.key); ta.value = s.cap; genPost(); startPreview(Math.max(0, s.b0 - .3)); };
     row.querySelector('[data-a=swap]').onclick = () => { if (busy) return; if (!swapSeg(s)) { status('Không còn cảnh nào khác đủ dài để thay.'); return; } assignCaptions(P, opts()); placeCaptions(P); renderTimeline(); renderShots(); genPost(); startPreview(Math.max(0, s.b0 - .3)); };
+    const js = row.querySelector('[data-a=join]');
+    if (js) js.onchange = () => { s.joinUser = js.value; joinPrefs.set(s.key, js.value); finishPlan(P); placeCaptions(P); renderTimeline(); startPreview(Math.max(0, s.b0 - 1.2)); };
     const del = row.querySelector('[data-a=del]');
     if (del) del.onclick = () => { shotPrefs.set(s.s.id, { type: 'off' }); requestRebuild(true); };
     box.appendChild(row);
@@ -1403,6 +1653,19 @@ function lerpG(a, b, t) { const o = {}; for (const k in a) o[k] = Array.isArray(
 function drawCover(ctx, el, sw, sh, W, H, zoom, pan) {
   const sc = Math.max(W / sw, H / sh) * zoom, dw = sw * sc, dh = sh * sc;
   ctx.drawImage(el, (W - dw) / 2 + pan, (H - dh) / 2, dw, dh);
+}
+// Vẽ theo khung đã căn (z, px, py) + lia mờ (whip): dx,dy là độ trượt theo hướng chuyển động, e = 0..1 cường độ
+function drawFramed(ctx, el, sw, sh, W, H, s, wdx = 0, wdy = 0, e = 0) {
+  const z = (s.z || 1) * (1 + .18 * e), sc = Math.max(W / sw, H / sh) * z, dw = sw * sc, dh = sh * sc;
+  const x = (W - dw) / 2 + (s.px || 0) * W, y = (H - dh) / 2 + (s.py || 0) * H;
+  if (e <= .01) { ctx.drawImage(el, x, y, dw, dh); return; }
+  const base = ctx.globalAlpha, n = 7, len = W * .22 * e;
+  for (let k = 0; k < n; k++) {   // trung bình nhiều bản dịch → mờ chuyển động có hướng
+    const f = k / (n - 1) - .5;
+    ctx.globalAlpha = base / (k + 1);
+    ctx.drawImage(el, x + wdx * (W * .3 * e + f * len), y + wdy * (H * .17 * e + f * len), dw, dh);
+  }
+  ctx.globalAlpha = base;
 }
 
 /* ================= Vẽ chữ ================= */
@@ -1518,9 +1781,15 @@ async function run(plan, o, { record = false, from = 0 } = {}) {
       if (!r.ready) return;
       if (s.m.type === 'video' && !r.playing) { r.playing = true; r.el.defaultPlaybackRate = r.el.playbackRate = s.speed; r.el.play().catch(() => {}); }
       const lt = t - s.vs, p = lt / (s.ve - s.vs), al = s.xin && lt < s.xin ? lt / s.xin : 1;
+      // lia mờ 0,2s chia đôi quanh điểm beat: 0,1s cuối cảnh trước trượt ra, 0,1s đầu cảnh sau trượt vào
+      const nx = segs[i + 1], HW = .1;
+      let wd = [0, 0], e = 0;
+      if (nx && nx.whip && t > s.b1 - HW) { e = (t - (s.b1 - HW)) / HW; wd = nx.whip; }
+      else if (s.whip && t < s.b0 + HW) { e = 1 - (t - s.b0) / HW; wd = [-s.whip[0], -s.whip[1]]; }
+      e = e * e;
       cx.globalAlpha = al;
-      if (s.m.type === 'image') drawCover(cx, r.el, s.m.w, s.m.h, W, H, 1.02 + .1 * p, (i % 2 ? -1 : 1) * p * W * .025);
-      else drawCover(cx, r.el, r.el.videoWidth || s.m.w, r.el.videoHeight || s.m.h, W, H, 1, 0);
+      if (s.m.type === 'image') { const k = { ...s, z: (s.z || 1) * (1.02 + .1 * p), px: (s.px || 0) + (i % 2 ? -1 : 1) * p * .025 }; drawFramed(cx, r.el, s.m.w, s.m.h, W, H, k, wd[0], wd[1], e); }
+      else drawFramed(cx, r.el, r.el.videoWidth || s.m.w, r.el.videoHeight || s.m.h, W, H, s, wd[0], wd[1], e);
       g = g ? lerpG(g, s.g, al) : s.g;
     });
     cx.globalAlpha = 1;
@@ -1565,7 +1834,7 @@ function startPreview(from = 0) {
   run(P, opts(), { from }).catch(e => console.warn(e));
 }
 $('#play').onclick = () => startPreview(0);
-$('#variant').onclick = () => { variant++; edits.clear(); requestRebuild(); };
+$('#variant').onclick = () => { variant++; edits.clear(); joinPrefs.clear(); requestRebuild(); };
 $('#export').onclick = async () => {
   if (busy || !P) return;
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { status('Trình duyệt này không xuất được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.'); return; }
@@ -1638,12 +1907,12 @@ async function rebuild() {
   assignCaptions(P, o); placeCaptions(P);
   renderTimeline(); renderShots(); genPost();
   const joins = P.segs.slice(1).reduce((a, s) => (a[s.join] = (a[s.join] || 0) + 1, a), {});
-  const jt = [['hand', 'tay lướt'], ['motion', 'khớp chuyển động'], ['match', 'khớp vị trí/màu'], ['cut', 'cắt beat'], ['fade', 'mờ nhẹ']].filter(([k]) => joins[k]).map(([k, n]) => `${joins[k]} ${n}`).join(' · ');
-  status(`🎬 Bản dựng ${P.T.toFixed(1)}s · ${P.segs.length} cảnh · ${NICHES[niche].n}${mus ? ` · ${mus.bpm} BPM` : ' · không nhạc'}\nMối nối: ${jt}` +
+  const jt = Object.keys(JOIN).filter(k => joins[k]).map(k => `${joins[k]} ${JOIN[k]}`).join(' · ');
+  status(`🎬 Bản dựng ${P.T.toFixed(1)}s · ${P.segs.length} cảnh · ${NICHES[niche].n}${mus ? ` · ${mus.bpm} BPM${P.phrase ? ' · kết đúng câu nhạc' : ''}` : ' · không nhạc'}\nMối nối: ${jt}` +
     (P.short ? `\n⚠️ Tư liệu chỉ đủ cho khoảng ${P.T.toFixed(0)}s (bạn chọn ${P.wanted}s). Thêm clip để dài hơn.` : '') + '\nBấm “⬇️ Xuất video” để lưu MP4.');
 }
 
-window.SP = { media, shots, briefs, OCR, get plan() { return P; }, addFiles, pipeline, opts, extractInfo, getInfo, run, get niche() { return niche; } };   // để gỡ lỗi
+window.SP = { media, shots, briefs, OCR, get plan() { return P; }, addFiles, pipeline, opts, extractInfo, rereadBriefs, splitIdeas, getInfo, run, get niche() { return niche; } };   // để gỡ lỗi
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
