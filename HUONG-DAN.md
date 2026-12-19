@@ -41,3 +41,53 @@ Chạy `node tai-offline.mjs` trong thư mục này. Lệnh này tải thư vi�
 - Video được dựng theo thời gian thực: video 25 giây mất khoảng 25 giây. Giữ tab đang mở trong lúc dựng.
 - Âm thanh xuất ra chỉ có nhạc nền bạn thả vào. Không có nhạc thì video im lặng, bạn có thể thêm nhạc trend khi đăng TikTok.
 - Giờ quay được đọc từ dữ liệu bên trong file video (iPhone và đa số điện thoại Android đều có). Nếu file bị mất dữ liệu này, ví dụ khi gửi qua Zalo hoặc Messenger, app sẽ đoán buổi sáng hay tối theo hình ảnh.
+
+---
+
+# 🛍️ Chế độ Video sản phẩm (cho KOC)
+
+Mở app, bấm **🛍️ Sản phẩm** ở góc trên (hoặc mở thẳng `san-pham.html`).
+
+## Cách dùng
+1. Bấm **📁 Chọn thư mục** (hoặc kéo thả cả thư mục) chứa video quay sản phẩm, 1 file nhạc MP3/M4A, và file giới thiệu nếu có (PDF, Word .docx, TXT, ảnh chụp màn hình).
+2. App tự làm các việc sau:
+   - Xem từng clip và tự tách clip dài thành nhiều cảnh.
+   - Đọc chữ trên bao bì để điền tên sản phẩm và 3 điểm nổi bật.
+   - Dò nhịp nhạc, rồi dựng bản nháp và phát xem trước.
+3. Kiểm tra mục **📦 Thông tin sản phẩm**. Thường bạn chỉ cần gõ thêm **giá & ưu đãi** (VD: `199K · tặng kèm mini size`). Ô để trống thì video bỏ phần đó.
+4. Kéo **thanh thời lượng 20–60 giây**. App dựng lại ngay.
+5. Bấm **⬇️ Xuất video** để lưu MP4 1080×1920. Bấm **📋 Copy caption** để lấy caption đăng bài và hashtag.
+
+## App lấy thông tin sản phẩm từ đâu
+App lấy theo thứ tự ưu tiên:
+1. **File giới thiệu trong thư mục**, nếu có. App đọc PDF, Word, TXT. Ảnh chụp có nhiều chữ (screenshot trang sản phẩm, poster, tin nhắn Zalo) được hiểu là file giới thiệu, không phải cảnh quay.
+2. **Chữ trên bao bì trong video**. App tự chọn các khung hình cận sản phẩm rõ nét nhất rồi đọc chữ tiếng Việt và tiếng Anh, sau đó rút ra tên, dung tích, thành phần và công dụng in trên bao bì (Niacinamide, SPF, cấp ẩm, không đường, không BPA…).
+3. **3 ô nhập dự phòng**: Tên / 3 điểm nổi bật / Giá & ưu đãi. App điền sẵn những gì đọc được, kèm nhãn 📄 *từ file* hoặc 📷 *từ bao bì*. Bao bì thường không in giá, nên giá phải lấy từ file giới thiệu hoặc do bạn tự gõ.
+
+> Mẹo: quay 1–2 giây cận mặt trước bao bì, đủ sáng, giữ yên tay. App sẽ đọc tên sản phẩm chính xác hơn nhiều.
+
+## App tự dựng thế nào
+- **Chọn cảnh đẹp**: ưu tiên cảnh nét, không rung, đủ sáng, sản phẩm rõ và chiếm khung lớn, có thao tác tay (mở nắp, thoa, xoay sản phẩm). Các loại cảnh được trộn đa dạng, không lặp hai cảnh na ná nhau. Cảnh mờ, tối hoặc rung được đánh dấu ⚠️ và mặc định bỏ qua.
+- **Nối cảnh tự nhiên, hạn chế hiệu ứng**. App ưu tiên theo thứ tự:
+  1. Cắt đúng lúc **tay hoặc vật che lướt qua khung**.
+  2. **Khớp hướng chuyển động** giữa hai cảnh.
+  3. **Khớp vị trí sản phẩm và màu**.
+  Chỉ khi hai cảnh quá lệch nhau mới dùng mờ chồng 0,2 giây. Mọi điểm cắt đều rơi đúng beat nhạc.
+- **Cấu trúc video**:
+  - Mở đầu: hook 2 giây với cảnh đẹp nhất.
+  - Thân: giới thiệu tên, rồi mỗi cảnh một điểm nổi bật. Nếu có cặp cảnh **Trước/Sau**, hai cảnh được đặt cạnh nhau và gắn nhãn.
+  - Kết: giá, ưu đãi và **🛒 Giỏ hàng góc trái**.
+- **Màu**: app tự cân trắng và cân độ sáng giữa các cảnh để mối nối liền mạch. Mức chỉnh rất nhẹ để sản phẩm giữ đúng màu thật.
+- **Âm thanh**: chỉ có nhạc bạn thả vào, tiếng gốc trong clip bị tắt.
+- **Ngành hàng**: app tự nhận ra Mỹ phẩm / Đồ ăn / Mẹ và bé. Mỗi ngành có bộ loại cảnh và mẫu câu riêng. Bạn đổi được ở ô *Ngành hàng*.
+
+## Chỉnh tay sau khi app dựng
+- **Giọng văn**: 🔥 Trẻ trung, 💬 Review chân thật, 🤍 Sang trọng. **Nền ô chữ**: màu thương hiệu (tự lấy từ bao bì, hoặc tự chọn màu), trắng, đen mờ.
+- **Dòng thời gian**: sửa chữ phụ đề trực tiếp; **↻** đổi sang câu khác; **⇄** thay bằng cảnh khác; **✕** bỏ cảnh.
+- **Lưới cảnh quay**: bấm nhãn để sửa loại cảnh, chọn ⬅️ Trước / ➡️ Sau cho cảnh so sánh, hoặc 🚫 Bỏ. Đặt tên file là `truoc.mp4` / `sau.mp4` thì app tự hiểu.
+- **🔀 Phương án khác**: dựng một bản cắt khác hoàn toàn từ cùng tư liệu.
+
+## Lưu ý
+- Lần đầu dùng chế độ Sản phẩm, app tải thêm bộ đọc chữ khoảng 6 MB. Bộ đọc PDF khoảng 1,7 MB, chỉ tải khi bạn thả file PDF. Để chạy offline hoàn toàn, chạy lại `node tai-offline.mjs`: lệnh này giờ tải cả hai bộ trên.
+- PDF dạng ảnh scan không có chữ để đọc. Hãy chụp màn hình rồi thả ảnh vào.
+- Câu phụ đề có sẵn không tự thêm công dụng mà bao bì hoặc file không ghi. Mọi điểm nổi bật trong video đều lấy từ thông tin bạn có.
