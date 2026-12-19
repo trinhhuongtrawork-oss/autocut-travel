@@ -9,6 +9,9 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Montserrat:wght@600;800&family=Lexend:wght@500;700&family=Nunito:wght@700;800&family=Quicksand:wght@600;700&family=Anton&family=Oswald:wght@500;700&family=Bungee&family=Baloo+2:wght@600;800&family=Paytone+One&family=Dancing+Script:wght@600;700&family=Pacifico&family=Patrick+Hand&family=Lobster&family=Playfair+Display:wght@600;800&family=Lora:wght@600;700&display=swap">
 <title>AutoCut Travel</title>
 <style>
 :root{--bg:#0f1115;--panel:#181b22;--line:#2a2f3a;--txt:#e8eaf0;--mut:#9aa3b2;--acc:#ff7a45}
@@ -54,6 +57,16 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
 .dl button{background:#2a2f3a}
 .hidden{display:none!important}
 .hint{color:var(--mut);font-size:12px;margin-top:6px}
+.clip .cap{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:#14171d;font-size:12px;padding:6px;color:var(--txt)}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 14px}
+.toggles label{display:flex;align-items:center;gap:5px;margin:0;color:var(--txt)}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff3;cursor:pointer;padding:0}
+.sw button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.prev{display:flex;gap:10px;margin-top:12px}
+.prev canvas{flex:1;min-width:0;width:50%;aspect-ratio:9/16;border-radius:10px;background:#000}
+.stx label{display:flex;gap:6px;align-items:center}
+#textOpts .btn{margin-top:12px;flex:none}
 </style>
 </head>
 <body>
@@ -73,8 +86,6 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
     <details id="opts">
       <summary>⚙️ Tùy chỉnh</summary>
       <div class="grid2">
-        <div><label>Địa điểm (hiện ở đầu video)</label><input type="text" id="place" placeholder="VD: Đà Lạt"></div>
-        <div><label>Dòng kết</label><input type="text" id="endLine" placeholder="Hẹn gặp lại … 🌙"></div>
         <div><label>Độ dài: <b id="durVal">25</b> giây</label><input type="range" id="dur" min="20" max="30" step="1" value="25"></div>
         <div><label>Tông màu</label><select id="grade">
           <option value="auto">Tự động theo cảnh & nhạc</option><option value="golden">Ấm nắng (golden hour)</option>
@@ -88,8 +99,48 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
   </div>
 
   <div class="card">
+    <details id="textOpts">
+      <summary>✏️ Chữ & font</summary>
+      <div class="grid2">
+        <div><label>Địa điểm</label><input type="text" id="place" placeholder="VD: Đà Lạt"></div>
+        <div><label>Tiêu đề mở đầu</label><input type="text" id="titleText" placeholder="Mặc định: tên địa điểm"></div>
+        <div><label>Dòng ngày</label><input type="text" id="dateText" placeholder="Mặc định: ngày quay"></div>
+        <div><label>Dòng kết</label><input type="text" id="endLine" placeholder="Hẹn gặp lại … 🌙"></div>
+      </div>
+      <label>Hiện chữ</label>
+      <div class="toggles">
+        <label><input type="checkbox" id="showTitle" checked> Tiêu đề</label>
+        <label><input type="checkbox" id="showDate" checked> Ngày</label>
+        <label><input type="checkbox" id="showChip" checked> Chữ giai đoạn</label>
+        <label><input type="checkbox" id="showCaption" checked> Chữ từng cảnh</label>
+        <label><input type="checkbox" id="showCorner" checked> Góc 📍</label>
+        <label><input type="checkbox" id="showEnd" checked> Dòng kết</label>
+      </div>
+      <div class="grid2">
+        <div><label>Font tiêu đề & dòng kết</label><select id="fontTitle"></select></div>
+        <div><label>Font chữ phụ (giai đoạn, cảnh, góc)</label><select id="fontSub"></select></div>
+        <div><label>Màu tiêu đề & dòng kết</label><div class="sw" data-for="colorTitle"></div><input type="hidden" id="colorTitle" value="#ffffff"></div>
+        <div><label>Màu chữ phụ</label><div class="sw" data-for="colorSub"></div><input type="hidden" id="colorSub" value="#ffffff"></div>
+        <div><label>Vị trí tiêu đề</label><select id="posTitle"><option value="top">Trên</option><option value="mid" selected>Giữa</option><option value="bot">Dưới</option></select></div>
+        <div><label>Vị trí chữ giai đoạn & chữ cảnh</label><select id="posChip"><option value="tl" selected>Góc trên trái</option><option value="tc">Giữa phía trên</option><option value="mid">Giữa màn hình</option></select></div>
+        <div><label>Hiệu ứng chữ</label><select id="effect"><option value="fade">Hiện dần + trượt</option><option value="type">Gõ từng chữ</option><option value="bounce">Bật nảy theo nhịp</option><option value="sticker">Nền nhãn dán</option></select></div>
+        <div></div>
+        <div><label>Cỡ tiêu đề: <b data-v="sizeTitle">100</b>%</label><input type="range" id="sizeTitle" min="50" max="160" step="5" value="100"></div>
+        <div><label>Cỡ chữ giai đoạn & cảnh: <b data-v="sizeChip">100</b>%</label><input type="range" id="sizeChip" min="50" max="160" step="5" value="100"></div>
+        <div><label>Cỡ chữ góc: <b data-v="sizeCorner">100</b>%</label><input type="range" id="sizeCorner" min="50" max="160" step="5" value="100"></div>
+        <div><label>Cỡ dòng kết: <b data-v="sizeEnd">100</b>%</label><input type="range" id="sizeEnd" min="50" max="160" step="5" value="100"></div>
+      </div>
+      <div class="prev"><canvas id="pv1" width="360" height="640"></canvas><canvas id="pv2" width="360" height="640"></canvas></div>
+      <div class="hint">Xem trước: trái là mở đầu, phải là giữa và cuối video. Sửa xong bấm “Dựng lại”.</div>
+      <label>Chữ từng giai đoạn</label>
+      <div class="grid2 stx" id="stageTexts"></div>
+      <button class="btn" id="resetText">↺ Chữ & font mặc định</button>
+    </details>
+  </div>
+
+  <div class="card">
     <div class="clips" id="clips"></div>
-    <div class="hint" id="clipHint">Mỗi clip có nhãn giai đoạn do AI đoán. Nếu sai, bấm vào nhãn để đổi rồi bấm “Dựng lại”.</div>
+    <div class="hint" id="clipHint">Mỗi clip có nhãn giai đoạn do AI đoán. Nếu sai, bấm vào nhãn để đổi. Ô ✏️ dưới clip để thêm chữ riêng cho cảnh đó. Xong bấm “Dựng lại”.</div>
     <div class="actions">
       <button class="btn pri" id="rebuild" disabled>🎬 Dựng lại</button>
       <button class="btn" id="variant" disabled>🔀 Phương án khác</button>
@@ -123,6 +174,16 @@ const STAGES = [
   { k:'view',     e:'🌅', n:'Ngắm cảnh',  t:'Ngắm cảnh',         c:'#ec4899', speed:0.8 },
   { k:'night',    e:'🌃', n:'Phố khuya',  t:'Phố đêm 🌃',        c:'#6366f1' },
 ];
+// Font Google có đủ dấu tiếng Việt: [tên, nhóm, độ đậm tiêu đề, độ đậm chữ phụ]
+const FONTS = [
+  ['Be Vietnam Pro', 'Hiện đại, sạch', 800, 600], ['Montserrat', 'Hiện đại, sạch', 800, 600], ['Lexend', 'Hiện đại, sạch', 700, 500],
+  ['Nunito', 'Hiện đại, sạch', 800, 700], ['Quicksand', 'Hiện đại, sạch', 700, 600],
+  ['Anton', 'Đậm, nổi bật', 400, 400], ['Oswald', 'Đậm, nổi bật', 700, 500], ['Bungee', 'Đậm, nổi bật', 400, 400],
+  ['Baloo 2', 'Đậm, nổi bật', 800, 600], ['Paytone One', 'Đậm, nổi bật', 400, 400],
+  ['Dancing Script', 'Viết tay, mềm mại', 700, 600], ['Pacifico', 'Viết tay, mềm mại', 400, 400],
+  ['Patrick Hand', 'Viết tay, mềm mại', 400, 400], ['Lobster', 'Viết tay, mềm mại', 400, 400],
+  ['Playfair Display', 'Sang, cổ điển', 800, 600], ['Lora', 'Sang, cổ điển', 700, 600],
+];
 const GRADES = {
   golden:{ expo:.03, con:1.06, sat:1.12, temp:.7,  tint:0,   lift:.02, vig:.25, grain:.012, sh:[.01,0,-.02],     hi:[.05,.025,-.03] },
   korean:{ expo:.12, con:.94,  sat:.92,  temp:-.15,tint:.05, lift:.05, vig:.04, grain:0,    sh:[0,.01,.025],     hi:[.025,.01,.02] },
@@ -141,18 +202,52 @@ const progress = p => $('#prog').style.width = (Math.max(0, Math.min(1, p)) * 10
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 /* ================= Cài đặt (nhớ cho lần sau) ================= */
-const SETTINGS = ['place', 'endLine', 'dur', 'grade', 'pace', 'ratio'];
-try { const s = JSON.parse(localStorage.getItem('autocut-travel') || '{}'); SETTINGS.forEach(k => { if (s[k] != null) $('#' + k).value = s[k]; }); } catch (e) {}
-const saveSettings = () => localStorage.setItem('autocut-travel', JSON.stringify(Object.fromEntries(SETTINGS.map(k => [k, $('#' + k).value]))));
-SETTINGS.forEach(k => $('#' + k).addEventListener('change', saveSettings));
-$('#durVal').textContent = $('#dur').value;
-$('#dur').oninput = e => $('#durVal').textContent = e.target.value;
-function opts() {
-  const place = $('#place').value.trim();
+const PALETTE = [['#ffffff', 'Trắng'], ['#fff4dc', 'Kem'], ['#ffd166', 'Vàng nắng'], ['#f4a261', 'Cam đất'], ['#ffb3c7', 'Hồng pastel'], ['#9be7c4', 'Xanh mint'], ['#7cc6fe', 'Xanh biển'], ['#1d1d1f', 'Đen']];
+// Dựng các ô động: chọn font, bảng màu, chữ từng giai đoạn
+for (const id of ['fontTitle', 'fontSub']) {
+  const groups = [...new Set(FONTS.map(f => f[1]))];
+  $('#' + id).innerHTML = groups.map(g => `<optgroup label="${g}">${FONTS.filter(f => f[1] === g).map(f => `<option value="${f[0]}" style="font-family:'${f[0]}'">${f[0]}</option>`).join('')}</optgroup>`).join('');
+}
+$('#fontTitle').value = 'Be Vietnam Pro'; $('#fontSub').value = 'Be Vietnam Pro';
+document.querySelectorAll('.sw').forEach(box => {
+  const inp = $('#' + box.dataset.for);
+  box.innerHTML = PALETTE.map(([c, n]) => `<button type="button" title="${n}" data-c="${c}" style="background:${c}"></button>`).join('');
+  box.onclick = e => { const c = e.target.dataset.c; if (!c) return; inp.value = c; inp.dispatchEvent(new Event('change')); };
+});
+$('#stageTexts').innerHTML = STAGES.map((s, i) => `<div><label>${s.e} ${s.n}</label><input type="text" id="st${i}" placeholder="${s.t}"></div>`).join('');
+const CTRL = [...document.querySelectorAll('#opts [id], #textOpts [id]')].filter(el => /^(INPUT|SELECT)$/.test(el.tagName));
+const getV = el => el.type === 'checkbox' ? el.checked : el.value;
+const setV = (el, v) => { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; };
+const DEFAULTS = Object.fromEntries(CTRL.map(el => [el.id, getV(el)]));
+function syncUI() {
+  document.querySelectorAll('.sw').forEach(box => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === $('#' + box.dataset.for).value)));
+  document.querySelectorAll('[data-v]').forEach(b => b.textContent = $('#' + b.dataset.v).value);
+  $('#durVal').textContent = $('#dur').value;
+}
+try { const s = JSON.parse(localStorage.getItem('autocut-travel') || '{}'); CTRL.forEach(el => { if (s[el.id] != null) setV(el, s[el.id]); }); } catch (e) {}
+const saveSettings = () => localStorage.setItem('autocut-travel', JSON.stringify(Object.fromEntries(CTRL.map(el => [el.id, getV(el)]))));
+CTRL.forEach(el => {
+  const fn = () => { saveSettings(); syncUI(); if (el.closest('#textOpts')) { schedulePreview(); markDirty(); } };
+  el.addEventListener('change', fn);
+  if (el.type === 'text' || el.type === 'range') el.addEventListener('input', fn);
+});
+$('#resetText').onclick = () => { CTRL.forEach(el => { if (el.closest('#textOpts') && el.id !== 'place') setV(el, DEFAULTS[el.id]); }); saveSettings(); syncUI(); schedulePreview(); markDirty(); };
+$('#textOpts').addEventListener('toggle', () => schedulePreview());
+syncUI();
+function txt() {
+  const v = id => $('#' + id).value.trim(), c = id => $('#' + id).checked;
   return {
-    place, T: +$('#dur').value, grade: $('#grade').value, pace: $('#pace').value, ratio: $('#ratio').value,
-    endLine: $('#endLine').value.trim() || (place ? `Hẹn gặp lại ${place} 🌙` : 'Hẹn gặp lại nhé 🌙'),
+    place: v('place'), title: v('titleText'), date: v('dateText'), endLine: v('endLine'),
+    show: { title: c('showTitle'), date: c('showDate'), chip: c('showChip'), caption: c('showCaption'), corner: c('showCorner'), end: c('showEnd') },
+    fontTitle: v('fontTitle'), fontSub: v('fontSub'), colorTitle: v('colorTitle'), colorSub: v('colorSub'),
+    size: { title: +v('sizeTitle') / 100, chip: +v('sizeChip') / 100, corner: +v('sizeCorner') / 100, end: +v('sizeEnd') / 100 },
+    posTitle: v('posTitle'), posChip: v('posChip'), effect: v('effect'),
+    stageText: STAGES.map((s, i) => v('st' + i) || s.t),
   };
+}
+function opts() {
+  const tx = txt();
+  return { place: tx.place, T: +$('#dur').value, grade: $('#grade').value, pace: $('#pace').value, ratio: $('#ratio').value, tx };
 }
 
 /* ================= Nhập tệp ================= */
@@ -191,13 +286,15 @@ function renderClips() {
       ${m.time && m.timeOk ? `<span class="tm">${hhmm(m.time)}</span>` : ''}
       <button class="x" title="Xoá">✕</button>
       ${m.ready ? '' : '<div class="wait">Đang xem…</div>'}
-      <select style="--c:${m.stage >= 0 ? STAGES[m.stage].c : '#444'}" ${m.ready ? '' : 'disabled'}>${opt}</select>`;
+      <select style="--c:${m.stage >= 0 ? STAGES[m.stage].c : '#444'}" ${m.ready ? '' : 'disabled'}>${opt}</select>
+      <input class="cap" type="text" placeholder="✏️ Chữ cho cảnh này" value="${esc(m.caption || '')}">`;
     d.querySelector('.x').onclick = () => { URL.revokeObjectURL(m.url); media.splice(i, 1); renderClips(); markDirty(); };
     d.querySelector('select').onchange = e => { m.stage = +e.target.value; m.manual = true; renderClips(); markDirty(); };
+    d.querySelector('.cap').oninput = e => { m.caption = e.target.value; markDirty(); };
     box.append(d);
   });
 }
-function markDirty() { if (!busy && media.some(m => m.ready)) $('#rebuild').classList.add('hl'); }
+function markDirty() { if (!busy && media.some(m => m.ready)) $('#rebuild').classList.add('hl'); if (media.some(m => m.ready)) schedulePreview(); }
 const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 
 /* ================= Thời điểm quay (metadata) ================= */
@@ -543,8 +640,9 @@ function buildPlan(o, mus) {
 
   // Chuyển cảnh: cắt thẳng theo nhịp; mờ chồng khi vào cảnh ngắm/đêm, khi tới nơi, sau hook, hoặc nhạc chill
   const chill = mus && mus.mood === 'chill';
-  let prevStage = -1;
+  let prevStage = -1; const capSeen = new Set();
   segs.forEach((s, j) => {
+    if (!s.hook && s.m.caption && s.m.caption.trim() && !capSeen.has(s.m)) { s.caption = s.m.caption.trim(); capSeen.add(s.m); }
     if (j) {
       const a = segs[j - 1];
       const fade = (j === 1 && a.hook) || chill || ([8, 9].includes(s.stage) && s.stage !== a.stage) || (a.stage <= 5 && s.stage > 5);
@@ -568,7 +666,7 @@ function buildPlan(o, mus) {
   }
   const dated = clips.filter(m => m.timeOk).map(m => m.time).sort((a, b) => a - b)[0];
   const date = dated ? `${String(dated.getDate()).padStart(2, '0')}.${String(dated.getMonth() + 1).padStart(2, '0')}.${dated.getFullYear()}` : '';
-  return { segs, T, date, windows: segs.map(s => ({ m: s.m, s: s.src, e: s.src + (s.ve - s.vs) * s.speed })) };
+  return { segs, T, date, beat: beat || .5, windows: segs.map(s => ({ m: s.m, s: s.src, e: s.src + (s.ve - s.vs) * s.speed })) };
 }
 function gradeFor(s, o, mus) {
   if (o.grade !== 'auto') return o.grade;
@@ -633,62 +731,140 @@ function drawCover(ctx, el, sw, sh, W, H, zoom, pan) {
   const sc = Math.max(W / sw, H / sh) * zoom, dw = sw * sc, dh = sh * sc;
   ctx.drawImage(el, (W - dw) / 2 + pan, (H - dh) / 2, dw, dh);
 }
-const FONT = (wt, px) => `${wt} ${Math.round(px)}px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif`;
+const fontInfo = n => FONTS.find(f => f[0] === n) || FONTS[0];
+const FONT = (name, role, px) => { const f = fontInfo(name); return `${role === 'title' ? f[2] : f[3]} ${Math.round(px)}px "${f[0]}",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; };
+const isScript = n => fontInfo(n)[1].startsWith('Viết tay');
+function ensureFonts(names) {
+  if (!document.fonts) return Promise.resolve();
+  const jobs = [...new Set(names)].flatMap(n => ['title', 'sub'].map(r => document.fonts.load(FONT(n, r, 40), 'ĐÀ LẠT Ăn gì đây ệ ữ')));
+  return Promise.race([Promise.all(jobs).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+}
+const isLight = hex => { const n = parseInt(hex.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 150; };
+const easeOutBack = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
+const graphemes = s => SEG ? [...SEG.segment(s)].map(x => x.segment) : [...s];
 function spacing(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
-function pill(ctx, x, y, w, h) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h); }
+function rbox(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 function wrap(ctx, text, maxW) {
   const words = text.split(/\s+/), lines = []; let line = '';
   for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
   lines.push(line); return lines;
 }
-function drawOverlays(ox, t, P, o, W, H) {
+// Trạng thái hiệu ứng tại thời điểm lt (giây kể từ lúc chữ xuất hiện)
+function anim(fx, lt, dur, beat, t) {
+  const i = clamp(lt / .35), out = clamp((dur - lt) / .3);
+  const r = { a: Math.min(i, out), slide: 0, sc: 1, sy: 1, rot: 0, chars: 1 };
+  if (fx === 'fade') r.slide = (1 - i) ** 2;
+  else if (fx === 'type') { r.a = out; r.chars = clamp(lt / .9); }
+  else if (fx === 'bounce') r.sc = (.55 + .45 * easeOutBack(i)) * (1 + .07 * Math.exp(-((t % beat) / beat) * 7));
+  else if (fx === 'sticker') { r.sy = Math.max(.02, easeOutBack(i)); r.rot = -.035; r.a = Math.min(1, i * 3, out); }
+  return r;
+}
+const STILL = fx => ({ a: 1, slide: 0, sc: 1, sy: 1, rot: fx === 'sticker' ? -.035 : 0, chars: 1 });
+// Vẽ một khối chữ. style: 'plain' (chữ có bóng) | 'pill' (nền tối bo tròn + chấm màu). Hiệu ứng "nhãn dán" luôn có nền màu.
+function drawLabel(ox, L) {
+  const { text, px, color, x, y, align, an, fx } = L;
+  if (!text || an.a <= 0) return { h: 0 };
+  ox.save();
+  ox.font = L.font; spacing(ox, L.ls || 0); ox.textBaseline = 'middle'; ox.textAlign = 'left';
+  const sticker = fx === 'sticker', boxed = sticker || L.style === 'pill';
+  const lines = L.maxW ? wrap(ox, text, L.maxW) : [text], lh = px * 1.22;
+  const widths = lines.map(l => ox.measureText(l).width), tw = Math.max(...widths);
+  const pad = boxed ? px * .6 : 0, dot = L.dot && !sticker ? px * .45 : 0, dotW = dot ? dot * 1.6 : 0;
+  const bw = tw + pad * 2 + dotW, bh = lines.length * lh + (boxed ? px * .55 : 0);
+  const bx = align === 'center' ? x - bw / 2 : x, by = y - bh / 2, cx = bx + bw / 2;
+  const slide = an.slide || 0;
+  ox.globalAlpha = an.a;
+  ox.translate(cx - (align === 'center' ? 0 : slide * px * 1.5), y + (align === 'center' ? slide * px * .6 : 0));
+  ox.rotate(an.rot); ox.scale(an.sc, an.sc * an.sy); ox.translate(-cx, -y);
+  if (sticker) { ox.fillStyle = color; rbox(ox, bx, by, bw, bh, Math.min(bh / 2, px * .45)); ox.fill(); }
+  else if (boxed) { ox.fillStyle = isLight(color) ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.82)'; rbox(ox, bx, by, bw, bh, bh / 2); ox.fill(); }
+  if (dot) { ox.fillStyle = L.dot; ox.beginPath(); ox.arc(bx + pad + dot / 2, by + bh / 2, dot / 2, 0, 7); ox.fill(); }
+  ox.fillStyle = sticker ? (isLight(color) ? '#1d1d1f' : '#ffffff') : color;
+  if (!sticker) { ox.shadowColor = isLight(color) ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.45)'; ox.shadowBlur = px * (boxed ? .15 : .35); }
+  let left = Math.ceil(graphemes(lines.join('')).length * an.chars);
+  lines.forEach((l, i) => {
+    const gs = graphemes(l), show = gs.slice(0, Math.max(0, left)).join(''); left -= gs.length;
+    const lx = bx + pad + dotW + (align === 'center' ? (tw - widths[i]) / 2 : 0), ly = by + (boxed ? px * .275 : 0) + lh * (i + .5);
+    if (show) ox.fillText(show, lx, ly);
+  });
+  ox.restore();
+  return { h: bh };
+}
+// preview: null khi dựng; 'intro' hoặc 'mid' khi vẽ khung xem trước (hiện đầy đủ, không chạy hiệu ứng)
+function drawOverlays(ox, t, P, o, W, H, preview = null) {
   ox.clearRect(0, 0, W, H);
-  const S = Math.min(W, H), segs = P.segs, T = P.T;
-  ox.textBaseline = 'middle'; ox.shadowColor = 'rgba(0,0,0,.55)';
-  // Tên địa điểm lớn trên cảnh hook
-  const titleEnd = segs[0].hook ? segs[0].b1 + .5 : 2.2;
-  if (o.place && t < titleEnd + .4) {
-    const a = t < .15 ? 0 : t < .55 ? (t - .15) / .4 : t < titleEnd ? 1 : Math.max(0, 1 - (t - titleEnd) / .4);
-    const sc = 1.06 - .06 * Math.min(1, t / .8);
-    ox.save(); ox.globalAlpha = a; ox.translate(W / 2, H * .42); ox.scale(sc, sc);
-    ox.textAlign = 'center'; ox.shadowBlur = S * .03; ox.fillStyle = '#fff';
-    const txt = o.place.toUpperCase(); let px = S * .15;
-    const setF = () => { ox.font = FONT(900, px); spacing(ox, px * .08); };
-    setF(); while (ox.measureText(txt).width > W * .88 && px > S * .05) { px *= .92; setF(); }
-    ox.fillText(txt, 0, 0);
-    if (P.date) { ox.font = FONT(600, S * .04); spacing(ox, S * .012); ox.fillText(P.date, 0, px * .78); }
+  const S = Math.min(W, H), segs = P.segs, T = P.T, tx = o.tx, fx = tx.effect, beat = P.beat || .5;
+  const an = (lt, dur) => preview ? STILL(fx) : anim(fx, lt, dur, beat, t);
+  const TF = tx.fontTitle, SF = tx.fontSub;
+  // 1) Tiêu đề + ngày (trên cảnh hook)
+  const titleText = tx.title || (isScript(TF) ? tx.place : tx.place.toUpperCase());
+  const dateText = tx.date || P.date;
+  const titleEnd = segs[0] && segs[0].hook ? segs[0].b1 + .5 : 2.2;
+  if ((preview === 'intro' || (!preview && t < titleEnd + .4)) && (tx.show.title || tx.show.date)) {
+    const lt = t - .15, dur = titleEnd + .25, y = { top: .24, mid: .42, bot: .64 }[tx.posTitle] * H;
+    let h = 0, px = S * .15 * tx.size.title;
+    if (tx.show.title && titleText) {
+      ox.font = FONT(TF, 'title', px); const ls = isScript(TF) ? 0 : px * .06; spacing(ox, ls);
+      while (px > S * .05 && titleText.split(/\s+/).some(w => ox.measureText(w).width > W * .86)) { px *= .92; ox.font = FONT(TF, 'title', px); spacing(ox, isScript(TF) ? 0 : px * .06); }
+      h = drawLabel(ox, { text: titleText, font: FONT(TF, 'title', px), ls: isScript(TF) ? 0 : px * .06, px, color: tx.colorTitle, x: W / 2, y, align: 'center', maxW: W * .86, an: an(lt, dur), fx }).h;
+    }
+    if (tx.show.date && dateText) {
+      const dp = S * .04 * Math.max(.7, tx.size.title);
+      drawLabel(ox, { text: dateText, font: FONT(SF, 'sub', dp), ls: dp * .25, px: dp, color: tx.colorTitle, x: W / 2, y: y + h / 2 + dp * 1.1, align: 'center', an: an(lt - .2, dur - .2), fx: fx === 'sticker' ? 'fade' : fx });
+    }
+  }
+  // 2) Chữ giai đoạn + chữ riêng từng cảnh
+  const align = tx.posChip === 'tl' ? 'left' : 'center', cx0 = align === 'left' ? S * .06 : W / 2;
+  const cy0 = tx.posChip === 'mid' ? H * .5 : H * .14, cpx = S * .052 * tx.size.chip, chipH = cpx * 1.77;
+  const pvSeg = preview === 'mid' ? { stage: 7, chip: true, caption: 'Bún bò quán cô Ba 😋', b0: 0, d: 9 } : null;
+  for (const s of pvSeg ? [pvSeg] : segs) {
+    if (s.hook) continue;
+    const lt = t - s.b0;
+    const chipOn = tx.show.chip && s.chip;
+    if (chipOn && (preview || (lt >= 0 && lt <= Math.min(1.9, s.d)))) {
+      drawLabel(ox, { text: tx.stageText[s.stage], font: FONT(SF, 'sub', cpx), px: cpx, color: tx.colorSub, x: cx0, y: cy0, align, style: 'pill', dot: STAGES[s.stage].c, an: an(lt, Math.min(1.9, s.d)), fx });
+    }
+    const capEnd = tx.show.end ? Math.min(s.d, T - 2.6 - s.b0) : s.d;   // nhường chỗ cho dòng kết
+    if (tx.show.caption && s.caption && (preview || (lt >= 0 && lt <= capEnd))) {
+      const kp = cpx * 1.15;
+      drawLabel(ox, { text: s.caption, font: FONT(SF, 'sub', kp), px: kp, color: tx.colorSub, x: cx0, y: cy0 + (chipOn ? chipH * .5 + kp * 1.15 : 0), align, maxW: W * (align === 'left' ? .82 : .86), an: an(lt - (chipOn ? .25 : 0), capEnd - .1), fx });
+    }
+  }
+  // 3) Góc: địa điểm · giờ quay
+  const cur = preview === 'mid' ? { timeStr: '12:30' } : preview ? null : segs.find(s => !s.hook && t >= s.b0 && t < s.b1);
+  if (tx.show.corner && cur && (tx.place || cur.timeStr) && (preview || t < T - 2.6)) {
+    const parts = []; if (tx.place) parts.push('📍 ' + tx.place); if (cur.timeStr) parts.push(cur.timeStr);
+    const kp = S * .034 * tx.size.corner;
+    ox.save(); ox.globalAlpha = .92;
+    drawLabel(ox, { text: parts.join('  ·  '), font: FONT(SF, 'sub', kp), px: kp, color: tx.colorSub, x: S * .06, y: H * (H > W ? .74 : .88), align: 'left', an: STILL('fade'), fx: 'fade' });
     ox.restore();
   }
-  // Chữ tiêu đề giai đoạn
-  for (const s of segs) {
-    if (!s.chip) continue;
-    const lt = t - s.b0, dur = Math.min(1.9, s.d);
-    if (lt < 0 || lt > dur) continue;
-    const a = Math.min(1, lt / .25, (dur - lt) / .25), slide = (1 - Math.min(1, lt / .3)) ** 2 * S * .08;
-    const st = STAGES[s.stage], px = S * .052;
-    ox.save(); ox.globalAlpha = a; ox.font = FONT(800, px); spacing(ox, 0); ox.textAlign = 'left';
-    const tw = ox.measureText(st.t).width, padX = px * .6, bh = px * 1.75, dot = px * .45, x = S * .06 - slide, y = H * .13;
-    ox.shadowBlur = 0; ox.fillStyle = 'rgba(0,0,0,.45)'; pill(ox, x, y, tw + padX * 2 + dot * 1.6, bh); ox.fill();
-    ox.fillStyle = st.c; ox.beginPath(); ox.arc(x + padX + dot / 2, y + bh / 2, dot / 2, 0, 7); ox.fill();
-    ox.fillStyle = '#fff'; ox.shadowBlur = S * .01; ox.fillText(st.t, x + padX + dot * 1.6, y + bh / 2);
-    ox.restore();
-  }
-  // Góc: địa điểm · giờ quay
-  const cur = segs.find(s => !s.hook && t >= s.b0 && t < s.b1);
-  if (cur && (o.place || cur.timeStr) && t < T - 2.6) {
-    const parts = []; if (o.place) parts.push('📍 ' + o.place); if (cur.timeStr) parts.push(cur.timeStr);
-    ox.save(); ox.globalAlpha = .9; ox.font = FONT(600, S * .034); spacing(ox, 0); ox.textAlign = 'left';
-    ox.shadowBlur = S * .012; ox.fillStyle = '#fff'; ox.fillText(parts.join('  ·  '), S * .06, H * (H > W ? .74 : .88));
-    ox.restore();
-  }
-  // Dòng kết
+  // 4) Dòng kết
+  const endText = tx.endLine || (tx.place ? `Hẹn gặp lại ${tx.place} 🌙` : 'Hẹn gặp lại nhé 🌙');
   const es = T - 2.6;
-  if (o.endLine && t > es) {
-    ox.save(); ox.globalAlpha = Math.min(1, (t - es) / .5); ox.font = FONT(800, S * .07); spacing(ox, 0);
-    ox.textAlign = 'center'; ox.shadowBlur = S * .03; ox.fillStyle = '#fff';
-    const lines = wrap(ox, o.endLine, W * .84), lh = S * .085, y0 = H * .45 - (lines.length - 1) * lh / 2;
-    lines.forEach((l, i) => ox.fillText(l, W / 2, y0 + i * lh));
-    ox.restore();
+  if (tx.show.end && (preview === 'mid' || (!preview && t > es))) {
+    const ep = S * .07 * tx.size.end;
+    drawLabel(ox, { text: endText, font: FONT(TF, 'title', ep), px: ep, color: tx.colorTitle, x: W / 2, y: H * (preview ? (tx.posChip === 'mid' ? .3 : .6) : .45), align: 'center', maxW: W * .84, an: an(t - es, 99), fx });
+  }
+}
+
+/* ---------- Khung xem trước chữ ---------- */
+let pvTimer = 0;
+function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(drawPreview, 120); }
+async function drawPreview() {
+  if (!$('#textOpts').open) return;
+  const o = opts(); await ensureFonts([o.tx.fontTitle, o.tx.fontSub]);
+  const thumbs = media.filter(m => m.ready && m.stage >= 0 && m.thumb).map(m => m.thumb);
+  for (const [id, mode, k] of [['#pv1', 'intro', 0], ['#pv2', 'mid', 1]]) {
+    const cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mode === 'intro' ? '#5b8fb9' : '#3d405b'); g.addColorStop(1, mode === 'intro' ? '#e9c46a' : '#81b29a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const src = thumbs[k % Math.max(1, thumbs.length)];
+    if (src) { const im = new Image(); im.src = src; try { await im.decode(); const sc = Math.max(W / im.width, H / im.height); ctx.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); } catch (e) {} }
+    const ov = document.createElement('canvas'); ov.width = W; ov.height = H;
+    drawOverlays(ov.getContext('2d'), 0, { segs: [], T: 30, date: '18.12.2026', beat: .5 }, o, W, H, mode);
+    ctx.drawImage(ov, 0, 0);
   }
 }
 
@@ -707,6 +883,7 @@ async function render(P, o, mus, onP) {
   const out2d = glDraw ? null : cv.getContext('2d');
   const { segs, T } = P;
   segs.forEach(s => s.g = GRADES[gradeFor(s, o, mus)]);
+  await ensureFonts([o.tx.fontTitle, o.tx.fontSub]);
 
   const prep = s => s.prep || (s.prep = (async () => {
     if (s.m.type === 'image') { s.el = s.m.img; s.ready = true; return; }
