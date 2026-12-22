@@ -37,14 +37,7 @@ details summary{cursor:pointer;color:var(--mut);font-weight:600}
 label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
 input[type=text],select{width:100%;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--txt);font:inherit}
 input[type=range]{width:100%}
-.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
-.clip{background:#000;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line)}
-.clip.off{opacity:.45}
-.clip .th{aspect-ratio:3/4;width:100%;object-fit:cover;display:block;background:#111}
-.clip .x{position:absolute;top:4px;right:4px;border:0;background:#000b;color:#fff;border-radius:6px;cursor:pointer;font-size:12px;padding:1px 6px}
-.clip .tm{position:absolute;top:4px;left:4px;background:#000b;border-radius:6px;font-size:11px;padding:0 5px}
-.clip .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background:#0009}
-.clip select{border:0;border-top:3px solid var(--c,#444);border-radius:0;background:#14171d;font-size:12px;padding:6px 4px}
+.card h3{margin:0 0 8px;font-size:14px}
 .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 button.btn{flex:1;min-width:140px;padding:11px;border:0;border-radius:10px;background:#2a2f3a;color:var(--txt);font-weight:600;font-size:14px;cursor:pointer}
 button.btn.pri{background:var(--acc);color:#fff}
@@ -60,15 +53,6 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
 .dl button{background:#2a2f3a}
 .hidden{display:none!important}
 .hint{color:var(--mut);font-size:12px;margin-top:6px}
-#joints{margin-top:12px}
-#joints .jt{color:var(--mut);font-size:12px;margin-bottom:6px}
-.strip{display:flex;align-items:center;overflow-x:auto;padding:4px 2px 8px}
-.strip .sg{flex:none;width:44px;position:relative}
-.strip .sg img,.strip .sg div{width:44px;height:60px;object-fit:cover;border-radius:6px;display:block;border-bottom:3px solid var(--c);background:#111}
-.strip .sg span{position:absolute;bottom:5px;left:2px;font-size:10px;background:#000a;border-radius:4px;padding:0 3px;color:#fff}
-.strip .jn{flex:none;width:30px;height:30px;margin:0 2px;border-radius:50%;border:2px solid var(--q);background:#14171d;color:#fff;cursor:pointer;font-size:13px;padding:0;position:relative}
-.strip .jn.ov::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
-.clip .cap{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:#14171d;font-size:12px;padding:6px;color:var(--txt)}
 .toggles{display:flex;flex-wrap:wrap;gap:6px 14px}
 .toggles label{display:flex;align-items:center;gap:5px;margin:0;color:var(--txt)}
 .sw{display:flex;gap:6px;flex-wrap:wrap}
@@ -83,7 +67,7 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
 <body>
 <header>
   <nav class="modes"><a class="on" href="./">✈️ Du lịch</a><a href="san-pham.html">🛍️ Sản phẩm</a></nav>
-  <p>Kéo thả video chuyến đi, app tự dựng vlog 20–30 giây theo hành trình từ sáng đến tối.</p>
+  <p>Thả video chuyến đi, app cắt sẵn thành đoạn 3–5 giây. Bạn chọn đoạn, sửa mô tả rồi ghép.</p>
 </header>
 <main>
 <section>
@@ -97,18 +81,17 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
     <details id="opts">
       <summary>⚙️ Tùy chỉnh</summary>
       <div class="grid2">
-        <div><label>Độ dài: <b id="durVal">25</b> giây</label><input type="range" id="dur" min="20" max="30" step="1" value="25"></div>
+        <div><label>Độ dài bộ đoạn gợi ý: <b id="durVal">25</b> giây</label><input type="range" id="dur" min="20" max="30" step="1" value="25"></div>
         <div><label>Tông màu</label><select id="grade">
           <option value="auto">Tự động theo cảnh & nhạc</option><option value="golden">Ấm nắng (golden hour)</option>
           <option value="korean">Tươi trong (Hàn Quốc)</option><option value="film">Film cổ điển</option></select></div>
-        <div><label>Nhịp cắt</label><select id="pace">
-          <option value="auto">Tự động theo nhạc</option><option value="fast">Nhanh</option><option value="mid">Vừa</option><option value="slow">Chậm</option></select></div>
         <div><label>Khung hình</label><select id="ratio">
           <option value="9:16">9:16 · 1080×1920 (TikTok/Reels)</option><option value="16:9">16:9 · 1920×1080</option><option value="1:1">1:1 · 1080×1080</option></select></div>
       </div>
       <div class="toggles" style="margin-top:12px">
         <label><input type="checkbox" id="stab" checked> Chống rung nhẹ</label>
         <label><input type="checkbox" id="matchColor" checked> Cân màu giữa các cảnh</label>
+        <label><input type="checkbox" id="tempo"> Tua nhanh cảnh đi đường, làm chậm cảnh ngắm</label>
       </div>
     </details>
   </div>
@@ -126,8 +109,8 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
       <div class="toggles">
         <label><input type="checkbox" id="showTitle" checked> Tiêu đề</label>
         <label><input type="checkbox" id="showDate" checked> Ngày</label>
-        <label><input type="checkbox" id="showChip" checked> Chữ giai đoạn</label>
-        <label><input type="checkbox" id="showCaption" checked> Chữ từng cảnh</label>
+        <label><input type="checkbox" id="showChip" checked> Câu gợi ý</label>
+        <label><input type="checkbox" id="showCaption" checked> Mô tả bạn viết</label>
         <label><input type="checkbox" id="showCorner" checked> Góc 📍</label>
         <label><input type="checkbox" id="showEnd" checked> Dòng kết</label>
       </div>
@@ -146,26 +129,30 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
         <div><label>Cỡ dòng kết: <b data-v="sizeEnd">100</b>%</label><input type="range" id="sizeEnd" min="50" max="160" step="5" value="100"></div>
       </div>
       <div class="prev"><canvas id="pv1" width="360" height="640"></canvas><canvas id="pv2" width="360" height="640"></canvas></div>
-      <div class="hint">Xem trước: trái là mở đầu, phải là giữa và cuối video. Sửa xong bấm “Dựng lại”.</div>
-      <label>Chữ từng giai đoạn</label>
+      <div class="hint">Xem trước: trái là mở đầu, phải là giữa và cuối video. Sửa xong bấm “Ghép lại”.</div>
+      <label>Câu gợi ý theo giai đoạn</label>
       <div class="grid2 stx" id="stageTexts"></div>
       <button class="btn" id="resetText">↺ Chữ & font mặc định</button>
     </details>
   </div>
 
   <div class="card">
-    <div class="clips" id="clips"></div>
-    <div class="hint" id="clipHint">Mỗi clip có nhãn giai đoạn do AI đoán. Nếu sai, bấm vào nhãn để đổi. Ô ✏️ dưới clip để thêm chữ riêng cho cảnh đó. Xong bấm “Dựng lại”.</div>
-    <div class="actions">
-      <button class="btn pri" id="rebuild" disabled>🎬 Dựng lại</button>
-      <button class="btn" id="variant" disabled>🔀 Phương án khác</button>
-    </div>
+    <h3>1. Chọn đoạn</h3>
+    <div class="hint" id="clipHint" style="margin:0 0 10px">Bấm vào hình để xem đoạn đó. Bấm “＋ Chọn” theo thứ tự muốn xuất hiện trong video. Nhãn do AI đoán, sai thì đổi.</div>
+    <div id="clips"></div>
+    <div class="actions"><button class="btn" id="variant" disabled>🔀 Gợi ý bộ khác</button><button class="btn" id="clearSel" disabled>Bỏ chọn hết</button></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Mô tả từng đoạn</h3>
+    <div id="chosen"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Ghép video</h3>
+    <div class="actions" style="margin-top:0"><button class="btn pri" id="rebuild" disabled>🎬 Ghép video</button></div>
     <div class="bar"><i id="prog"></i></div>
     <div id="status">Chưa có video nào.</div>
-    <div id="joints" class="hidden">
-      <div class="jt">🔗 Điểm nối giữa các cảnh: ✂️ cắt thẳng · ◐ hòa tan nhanh. Viền 🟢 khớp tốt · 🟡 tạm · 🔴 khó nối. Bấm vào điểm nối để đổi kiểu, bấm lần nữa để trả về tự động, rồi bấm “Dựng lại”.</div>
-      <div class="strip" id="strip"></div>
-    </div>
   </div>
 </section>
 
@@ -176,6 +163,7 @@ button.btn.hl{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 </main>
 
+<script src="doan-cat.js"></script>
 <script type="module">
 /* ================= Cấu hình ================= */
 const MID = 'Xenova/clip-vit-base-patch32';
@@ -215,8 +203,10 @@ const GRADES = {
 const $ = s => document.querySelector(s);
 const media = [];          // clip đã thả vào
 let music = null;          // {file, buffer, info}
-let variant = 0, lastWindows = [], busy = false, again = false, lastUrl = null;
-const jointOv = new Map();   // kiểu nối bạn tự chọn, theo cặp clip
+let variant = 0, P = null, busy = false, again = false, lastUrl = null;
+const cuts = [];           // các đoạn 3–5s để chọn
+const jointOv = new Map();   // kiểu nối bạn tự chọn, theo cặp đoạn
+const edits = new Map(), alts = new Map(), stagePrefs = new Map();   // theo đoạn: mô tả bạn viết, câu gợi ý đổi bằng ↻, nhãn bạn sửa
 let midSeq = 0;
 const status = t => $('#status').textContent = t;
 const progress = p => $('#prog').style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
@@ -248,11 +238,11 @@ function syncUI() {
 try { const s = JSON.parse(localStorage.getItem('autocut-travel') || '{}'); CTRL.forEach(el => { if (s[el.id] != null) setV(el, s[el.id]); }); } catch (e) {}
 const saveSettings = () => localStorage.setItem('autocut-travel', JSON.stringify(Object.fromEntries(CTRL.map(el => [el.id, getV(el)]))));
 CTRL.forEach(el => {
-  const fn = () => { saveSettings(); syncUI(); if (el.closest('#textOpts')) { schedulePreview(); markDirty(); } };
+  const fn = () => { saveSettings(); syncUI(); if (el.closest('#textOpts')) { schedulePreview(); PK.renderList(); } if (el.id === 'dur') { if (!busy && cuts.length && !PK.touched) pickSuggestion(); } else markDirty(); };
   el.addEventListener('change', fn);
   if (el.type === 'text' || el.type === 'range') el.addEventListener('input', fn);
 });
-$('#resetText').onclick = () => { CTRL.forEach(el => { if (el.closest('#textOpts') && el.id !== 'place') setV(el, DEFAULTS[el.id]); }); saveSettings(); syncUI(); schedulePreview(); markDirty(); };
+$('#resetText').onclick = () => { CTRL.forEach(el => { if (el.closest('#textOpts') && el.id !== 'place') setV(el, DEFAULTS[el.id]); }); saveSettings(); syncUI(); schedulePreview(); PK.renderList(); markDirty(); };
 $('#textOpts').addEventListener('toggle', () => schedulePreview());
 syncUI();
 function txt() {
@@ -268,7 +258,7 @@ function txt() {
 }
 function opts() {
   const tx = txt();
-  return { place: tx.place, T: +$('#dur').value, grade: $('#grade').value, pace: $('#pace').value, ratio: $('#ratio').value, stab: $('#stab').checked, matchColor: $('#matchColor').checked, tx };
+  return { place: tx.place, T: +$('#dur').value, grade: $('#grade').value, ratio: $('#ratio').value, stab: $('#stab').checked, matchColor: $('#matchColor').checked, tempo: $('#tempo').checked, tx };
 }
 
 /* ================= Nhập tệp ================= */
@@ -289,33 +279,15 @@ function addFiles(files) {
     }
     const type = f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(f.name) ? 'video' : f.type.startsWith('image/') ? 'image' : null;
     if (!type) continue;
-    media.push({ id: ++midSeq, file: f, url: URL.createObjectURL(f), type, ready: false, stage: 6 });
+    media.push({ id: ++midSeq, file: f, name: f.name, url: URL.createObjectURL(f), type, ready: false, stage: 6 });
     added = true;
   }
   if (added) { renderClips(); pipeline(); }
 }
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
-function renderClips() {
-  const box = $('#clips'); box.innerHTML = '';
-  media.forEach((m, i) => {
-    const d = document.createElement('div');
-    d.className = 'clip' + (m.stage < 0 ? ' off' : '');
-    const opt = STAGES.map((s, j) => `<option value="${j}" ${m.stage === j ? 'selected' : ''}>${s.e} ${s.n}</option>`).join('')
-      + `<option value="-1" ${m.stage < 0 ? 'selected' : ''}>🚫 Bỏ qua</option>`;
-    d.innerHTML = `${m.thumb ? `<img class="th" src="${m.thumb}">` : `<div class="th"></div>`}
-      ${m.time && m.timeOk ? `<span class="tm">${hhmm(m.time)}</span>` : ''}
-      <button class="x" title="Xoá">✕</button>
-      ${m.ready ? '' : '<div class="wait">Đang xem…</div>'}
-      <select style="--c:${m.stage >= 0 ? STAGES[m.stage].c : '#444'}" ${m.ready ? '' : 'disabled'}>${opt}</select>
-      <input class="cap" type="text" placeholder="✏️ Chữ cho cảnh này" value="${esc(m.caption || '')}">`;
-    d.querySelector('.x').onclick = () => { URL.revokeObjectURL(m.url); media.splice(i, 1); renderClips(); markDirty(); };
-    d.querySelector('select').onchange = e => { m.stage = +e.target.value; m.manual = true; renderClips(); markDirty(); };
-    d.querySelector('.cap').oninput = e => { m.caption = e.target.value; markDirty(); };
-    box.append(d);
-  });
-}
-function markDirty() { if (!busy && media.some(m => m.ready)) $('#rebuild').classList.add('hl'); if (media.some(m => m.ready)) schedulePreview(); }
+const renderClips = () => PK.render();
+function markDirty() { stale = true; setBtns(); if (media.some(m => m.ready)) schedulePreview(); }
 const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 
 /* ================= Thời điểm quay (metadata) ================= */
@@ -444,7 +416,7 @@ async function frameInfo(src, w, h) {
   const lap = ls2 / n - (ls / n) ** 2;
   const sharp = clamp((Math.log10(lap + 1) - 1.3) / 1.6), con = clamp(Math.sqrt(vs / L.length) / 60);
   const expo = mean < 40 || mean > 225 ? 0 : mean < 70 || mean > 200 ? .5 : 1;
-  const f = { mean, h: .35 * con + .45 * sharp + .2 * expo };
+  const f = { mean, sharp, h: .35 * con + .45 * sharp + .2 * expo };
   // 2) Ảnh thu nhỏ
   tc.width = 150; tc.height = 200; const sc = Math.max(150 / w, 200 / h);
   tcx.drawImage(src, (150 - w * sc) / 2, (200 - h * sc) / 2, w * sc, h * sc);
@@ -577,6 +549,34 @@ function jointScore(A, B, sA, sB) {   // độ khớp cuối cảnh A → đầu
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const nearE = (m, t) => { let best = null; for (const f of m.frames) if (f.e && (!best || Math.abs(f.t - t) < Math.abs(best.t - t))) best = f; return best && best.e; };
 
+// Chia clip thành đoạn 3–5s, cắt lúc máy đứng yên, bỏ chỗ rung hoặc tối đen
+function cutClip(m) {
+  let lo = 0, hi = m.dur - .05; if (m.dur >= 4) { lo = .5; hi = m.dur - .5; }
+  const pts = m.track.map((x, i) => { const p = m.track[i - 1], jump = p ? Math.abs(x.lum - p.lum) + Math.abs(x.r - p.r) + Math.abs(x.g - p.g) + Math.abs(x.b - p.b) : 0;
+    return { t: x.t, jump, bad: x.sh > SHAKE || x.lum < 14, cost: clamp(Math.hypot(x.mx, x.my) * 2 + x.sh / SHAKE * .5) }; });
+  // clip đã dựng sẵn có chuyển cảnh: không để đoạn vắt qua chỗ đổi cảnh
+  const cut = pts.filter(p => p.jump > 60 && p.t > lo + .5 && p.t < hi - .5).map(p => p.t), out = [], edge = [lo, ...cut, hi];
+  for (let i = 1; i < edge.length; i++) out.push(...DoanCat.split(pts, edge[i - 1] + (i > 1 ? .05 : 0), edge[i] - (i < edge.length - 1 ? .12 : 0)));
+  return out;
+}
+// Danh sách đoạn để chọn, kèm nhãn riêng từng đoạn
+function buildCuts() {
+  cuts.length = 0;
+  for (const m of media) {
+    if (!m.ready || m.failed) continue;
+    const top = [...m.frames].map(f => f.sharp).sort((a, b) => a - b)[Math.floor(m.frames.length * .8)] || 0;
+    for (const [a, b] of m.cutList) {
+      let fr = m.type === 'image' ? m.frames : m.frames.filter(f => f.t >= a - .05 && f.t <= b + .05); if (!fr.length) fr = [m.frames.reduce((p, f) => Math.abs(f.t - (a + b) / 2) < Math.abs(p.t - (a + b) / 2) ? f : p)];
+      const avg = f => fr.reduce((s, x) => s + f(x), 0) / fr.length;
+      if (m.type === 'video' && (avg(f => f.sharp) < .1 || avg(f => f.sharp) < .4 * top)) continue;   // mờ, mất nét
+      const id = m.id + ':' + a.toFixed(1); let stage = m.stage;
+      if (fr[0].probs) { const p = STAGES.map((_, i) => avg(f => f.probs[i]) + .5 * m.frames.reduce((s, f) => s + f.probs[i], 0) / m.frames.length); stage = p.indexOf(Math.max(...p)); }
+      const e = fr.find(f => f.e);
+      cuts.push({ id, m, a, b, stage: stagePrefs.has(id) ? stagePrefs.get(id) : stage, frames: fr, emb: e && e.e, thumb: fr.reduce((p, f) => (f.q ?? f.h) > (p.q ?? p.h) ? f : p).thumb });
+    }
+  }
+}
+
 async function analyzeClip(m, onP) {
   const tm = await captureTime(m.file); m.time = tm.d; m.timeSrc = tm.src;
   m.frames = [];
@@ -584,7 +584,7 @@ async function analyzeClip(m, onP) {
     const img = new Image(); img.src = m.url; await img.decode();
     m.img = img; m.w = img.naturalWidth; m.h = img.naturalHeight; m.dur = 60;
     m.frames.push({ t: 0, ...(await frameInfo(img, m.w, m.h)) });
-    m.track = finishTrack([{ t: 0, ...sig(img, m.w, m.h) }]);
+    m.track = finishTrack([{ t: 0, ...sig(img, m.w, m.h) }]); m.cutList = [[0, 0]];
   } else {
     const v = await loadVideo(m.url);
     m.dur = v.duration; m.w = v.videoWidth; m.h = v.videoHeight;
@@ -596,7 +596,14 @@ async function analyzeClip(m, onP) {
       m.frames.push({ t, ...(await frameInfo(v, m.w, m.h)) });
       onP((k + 1) / K * .6);
     }
-    m.track = await scanMotion(v, m, p => onP(.6 + .4 * clamp(p)));
+    m.track = await scanMotion(v, m, p => onP(.6 + .3 * clamp(p)));
+    m.cutList = cutClip(m);
+    for (let k = 0; k < m.cutList.length; k++) {   // mỗi đoạn cần ít nhất 1 khung hình riêng để làm ảnh, gắn nhãn, đo độ nét
+      const [a, b] = m.cutList[k], c = (a + b) / 2;
+      if (!m.frames.some(f => Math.abs(f.t - c) < (b - a) * .3)) { await seek(v, c); m.frames.push({ t: c, ...(await frameInfo(v, m.w, m.h)) }); }
+      onP(.9 + .1 * (k + 1) / m.cutList.length);
+    }
+    m.frames.sort((x, y) => x.t - y.t);
     freeVideo(v);
   }
   const fr = m.frames, n = fr.length, avg = f => fr.reduce((a, x) => a + f(x), 0) / n;
@@ -644,14 +651,6 @@ function analyzeMusic(buf, T) {
   const mood = best.bpm >= 118 ? 'upbeat' : best.bpm < 95 ? 'chill' : 'mid';
   return { bpm: best.bpm, beat: 60 / best.bpm, offset: (rs + best.ph + 1) / fps, mood };
 }
-function unitLen(pace, mus) {
-  const target = pace === 'fast' ? 1.3 : pace === 'slow' ? 3 : pace === 'mid' ? 2 : !mus ? 2 : { upbeat: 1.5, mid: 2, chill: 2.8 }[mus.mood];
-  if (!mus) return target;
-  let best = mus.beat;
-  for (const k of [1, 2, 4, 8]) { const u = k * mus.beat; if (u >= .8 && Math.abs(u - target) < Math.abs(best - target)) best = u; }
-  return best;
-}
-
 /* ================= Lập kế hoạch dựng ================= */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function timesReliable(clips) {
@@ -660,223 +659,52 @@ function timesReliable(clips) {
   const ts = clips.map(m => +m.time);
   return Math.max(...ts) - Math.min(...ts) > 30 * 60e3;   // ngày sửa file trải dài → có thể tin được
 }
-function buildPlan(o, mus) {
-  const clips = media.filter(m => m.ready && m.stage >= 0);
-  if (!clips.length) throw new Error('Chưa có clip nào để dựng.');
+function clockClips() {   // giờ quay và điểm đẹp, tính chung cho mọi clip
+  const clips = media.filter(m => m.ready && !m.failed); if (!clips.length) return clips;
   const reliable = timesReliable(clips);
-  const defTod = [8, 8.5, 9, 10, 11, 12.5, 14, 12, 16.5, 21];
-  clips.forEach(m => {
-    m.timeOk = reliable && !!m.time;
-    let tod = m.timeOk ? m.time.getHours() + m.time.getMinutes() / 60 : (m.night ? 21 : m.sunset ? 18 : defTod[m.stage]);
-    if (m.stage === 9) tod = Math.max(tod, 19);
-    m.tod = tod;
-  });
-  // Điểm đẹp từng khung hình = 60% AI thẩm mỹ (ưu tiên quay lưng / mặt sáng đẹp) + 40% kỹ thuật
+  clips.forEach(m => m.timeOk = reliable && !!m.time);
   const qs = []; clips.forEach(m => m.frames.forEach(f => f.q != null && qs.push(f.q)));
   const qmin = Math.min(...qs), qmax = Math.max(...qs);
   clips.forEach(m => m.frames.forEach(f => f.s = f.q != null && qmax > qmin ? .6 * (f.q - qmin) / (qmax - qmin) + .4 * f.h : f.h));
-
+  return clips;
+}
+const defTod = [8, 8.5, 9, 10, 11, 12.5, 14, 12, 16.5, 21];
+function todOf(c) { const m = c.m, t = m.timeOk ? m.time.getHours() + m.time.getMinutes() / 60 : m.night ? 21 : m.sunset ? 18 : defTod[c.stage]; return c.stage === 9 ? Math.max(t, 19) : t; }
+// Gợi ý sẵn một bộ đoạn: cảnh đẹp nhất mở đầu, mỗi giai đoạn một đoạn, xếp theo hành trình rồi theo giờ trong ngày
+function suggest(T) {
   const rand = rng(variant * 7919 + 13);
-  const beat = mus ? mus.beat : 0;
-  const snap = x => beat ? Math.max(beat, Math.round(x / beat) * beat) : Math.max(.6, Math.round(x * 10) / 10);
-  const u = unitLen(o.pace, mus);
-  let T = beat ? Math.max(beat, Math.round(o.T / beat) * beat) : o.T;
-  clips.forEach(m => m._used = []);
-
-  const winScore = (m, s, len) => {
-    let sum = 0, c = 0;
-    for (const f of m.frames) if (f.t >= s - .05 && f.t <= s + len + .05) { sum += f.s; c++; }
-    return c ? sum / c : m.frames.reduce((a, f) => Math.abs(f.t - s) < Math.abs(a.t - s) ? f : a).s;
-  };
-  const bestWin = (m, need) => {
-    if (m.type === 'image') return m._used.length >= 2 ? null : { s: 0, len: need, sc: m.frames[0].s + (variant ? rand() * .15 : 0) };
-    const len = Math.min(need, m.dur - .1); if (len < .4) return null;
-    const step = Math.max(.15, len / 5); let best = null;
-    for (let s = 0; s + len <= m.dur - .05 + 1e-6; s += step) {
-      const e = s + len;
-      if (m._used.some(([a, b]) => s < b - .05 && e > a + .05)) continue;
-      let sc = winScore(m, s, len);
-      if (variant) { sc += rand() * .15; if (lastWindows.some(p => p.m === m && s < p.e && e > p.s)) sc -= .25; }
-      if (!best || sc > best.sc) best = { s, len, sc };
-    }
-    return best;
-  };
-  const take = (m, w) => { m._used.push([w.s, w.s + w.len]); return w; };
-  const gapWin = (m, minLen) => {   // khoảng trống chưa dùng dài nhất, đủ để làm chậm tối đa 0,5×
-    if (m.type === 'image') return null;
-    const u2 = [...m._used].sort((a, b) => a[0] - b[0]); let best = null, at = 0;
-    for (const [a, b] of [...u2, [m.dur - .05, m.dur]]) { if (a - at >= Math.max(.6, minLen) && (!best || a - at > best.len)) best = { s: at, len: a - at }; at = Math.max(at, b); }
-    return best;
-  };
-  const spd = st => STAGES[st].speed || 1;
-
-  // Hook: cảnh đẹp nhất lên đầu
-  const hookLen = snap(Math.min(u, 1.6));
-  let pool = clips.filter(m => [8, 6, 9, 7, 3, 4].includes(m.stage)); if (!pool.length) pool = clips;
-  let hook = null;
-  for (const m of pool) { const w = bestWin(m, hookLen + .3); if (w && (!hook || w.sc > hook.w.sc)) hook = { m, w }; }
-  if (hook) take(hook.m, hook.w);
-
-  // Chọn clip: mỗi giai đoạn có mặt lấy clip đẹp nhất, còn chỗ thì thêm cảnh đẹp tiếp theo
-  const R = T - (hook ? hookLen : 0), N = Math.max(1, Math.round(R / u));
-  const candidates = () => clips.map(m => { const w = bestWin(m, u * spd(m.stage) + .4); return w ? { m, sc: w.sc } : null; }).filter(Boolean).sort((a, b) => b.sc - a.sc);
-  let cand = candidates();
-  if (!cand.length) { clips.forEach(m => m._used = []); cand = candidates(); }
-  const picked = [], seen = new Set();
-  for (const c of cand) if (!seen.has(c.m.stage)) { seen.add(c.m.stage); picked.push(c); }
-  if (picked.length > N) { picked.sort((a, b) => b.sc - a.sc); picked.length = N; }
-  for (const c of cand) if (picked.length < N && !picked.includes(c)) picked.push(c);
-  // Ít clip: lấy thêm đoạn khác từ clip dài (không lặp lại cùng một đoạn). Hết tư liệu thì kéo dài các cảnh.
-  const cap = m => m.type === 'image' ? 1 : Math.max(1, Math.floor((m.dur - .1) / (u * spd(m.stage) + .4)) - (hook && hook.m === m ? 1 : 0));
-  const count = new Map(); picked.forEach(c => count.set(c.m, (count.get(c.m) || 0) + 1));
-  for (let added = true; picked.length < N && added;) {
-    added = false;
-    for (const c of cand) {
-      if (picked.length >= N) break;
-      if ((count.get(c.m) || 0) < cap(c.m)) { picked.push({ ...c }); count.set(c.m, (count.get(c.m) || 0) + 1); added = true; }
-    }
+  const all = cuts.map(c => ({ c, q: c.frames.reduce((a, f) => a + f.s, 0) / c.frames.length - .3 * clamp((feat(c.m, c.a, c.b) || { sh: 0 }).sh / SHAKE) + (variant ? rand() * .25 : 0) })).sort((a, b) => b.q - a.q);
+  if (!all.length) return [];
+  const hook = all.find(x => [8, 6, 9, 7, 3, 4].includes(x.c.stage)) || all[0], got = [hook]; let sum = PK.len(hook.c);
+  const alike = (a, b) => a.m === b.m || (a.emb && b.emb && dot(a.emb, b.emb) > .87);
+  const add = x => { got.push(x); sum += PK.len(x.c); };
+  for (const x of all) if (sum < T - 1.5 && !got.some(g => g.c.stage === x.c.stage)) add(x);
+  while (sum < T - 1.5) {
+    const left = all.filter(x => !got.includes(x)); if (!left.length) break;
+    add(left.reduce((p, x) => { const v = y => y.q - .15 * got.filter(g => alike(g.c, y.c)).length; return v(x) > v(p) ? x : p; }));
   }
-
-  // Sắp xếp: hành trình (nhà → … → nhận phòng) rồi theo giờ trong ngày (gộp nhiều ngày thành một ngày mẫu)
-  const key = m => m.stage <= 5 ? m.stage * 100 + m.tod / 24 : 1000 + m.tod * 10 + m.stage * .1;
-  picked.forEach((c, i) => c.i = i);
-  picked.sort((a, b) => key(a.m) - key(b.m) || a.i - b.i);
-
-  // Chống lặp: 2 đoạn liền nhau không lấy từ cùng một clip, không na ná nhau (AI so hình)
-  const clash = (a, b) => !!a && !!b && (a === b || (a.emb && b.emb ? dot(a.emb, b.emb) > .87 : false));
-  const grp = m => m.stage <= 5 ? m.stage : 10;   // chỉ đổi chỗ trong cùng nhóm để giữ trình tự hành trình
-  const prevOf = (arr, p) => p ? arr[p - 1].m : hook && hook.m;
-  const okAt = (arr, p) => p >= arr.length || !clash(prevOf(arr, p), arr[p].m);
-  const repair = () => {
-    if (new Set([...picked.map(c => c.m), ...(hook ? [hook.m] : [])]).size < 2) return false;   // chỉ có 1 clip
-    let changed = false;
-    for (let i = 0, g = 0; i < picked.length && g < 300; i++, g++) {
-      if (okAt(picked, i)) continue;
-      let fixed = false;
-      for (const k of [i + 1, i + 2, i + 3, i - 2, i - 3]) {
-        if (k < 0 || k >= picked.length || grp(picked[k].m) !== grp(picked[i].m)) continue;
-        const arr = picked.slice(); [arr[i], arr[k]] = [arr[k], arr[i]];
-        if ([i, i + 1, k, k + 1].every(p => okAt(arr, p))) { picked.splice(0, picked.length, ...arr); fixed = true; break; }
-      }
-      if (fixed) changed = true;
-      // không đổi chỗ được: 2 đoạn cùng clip sẽ được gộp thành một cảnh dài liền mạch (bên dưới)
-    }
-    return changed;
-  };
-  repair();
-
-  // Thời lượng: cảnh đẹp dài hơn, cảnh đi đường ngắn hơn, mọi điểm cắt rơi đúng nhịp nhạc
-  const step = beat || .1, minD = beat || .6;
-  const durations = () => {
-    const sorted = picked.map(c => c.sc).sort((a, b) => b - a), q75 = sorted[Math.floor(sorted.length / 4)] ?? 0;
-    const w = picked.map(c => c.m.stage === 2 || c.m.stage === 3 ? .8 : (picked.length > 3 && c.sc >= q75 ? 1.3 : 1));
-    const W = w.reduce((a, b) => a + b, 0), d = w.map(x => snap(R * x / W));
-    const byW = w.map((x, i) => i).sort((a, b) => w[b] - w[a]);
-    let diff = R - d.reduce((a, b) => a + b, 0);
-    for (let g = 0; Math.abs(diff) > step / 2 && g < 500; g++) {
-      if (diff > 0) { d[byW[g % byW.length]] += step; diff -= step; }
-      else { let i = -1; d.forEach((x, j) => { if (x - step >= minD - 1e-6 && (i < 0 || x > d[i])) i = j; }); if (i < 0) break; d[i] -= step; diff += step; }
-    }
-    return d;
-  };
-  let d = durations();
-  // Clip dùng lặp mà không đủ tư liệu → bỏ bớt lần lặp, chia lại thời lượng
-  for (let g = 0; g < 20; g++) {
-    const need = new Map();
-    picked.forEach((c, i) => { if (c.m.type === 'video') need.set(c.m, (need.get(c.m) || 0) + d[i] * spd(c.m.stage) * .75 + .45); });
-    if (hook && hook.m.type === 'video' && need.has(hook.m)) need.set(hook.m, need.get(hook.m) + hook.w.len);
-    let drop = -1;
-    picked.forEach((c, i) => {
-      if (c.m.type !== 'video' || need.get(c.m) <= c.m.dur || picked.filter(x => x.m === c.m).length < 2) return;
-      if (drop < 0 || c.sc < picked[drop].sc) drop = i;
-    });
-    if (drop < 0) break;
-    picked.splice(drop, 1); d = durations();
+  const key = c => c.stage <= 5 ? c.stage * 100 + todOf(c) / 24 : 1000 + todOf(c) * 10 + c.stage * .1;
+  const r = got.slice(1).map(x => x.c).sort((a, b) => key(a) - key(b) || a.a - b.a), out = [hook.c, ...r], grp = c => c.stage <= 5 ? c.stage : 10;
+  for (let i = 1; i < out.length; i++) if (alike(out[i - 1], out[i])) {   // tránh hai đoạn giống nhau đứng liền, chỉ đổi chỗ trong cùng nhóm hành trình
+    const k = out.findIndex((c, j) => j > i && grp(c) === grp(out[i]) && !alike(out[i - 1], c)); if (k > 0) out.splice(i, 0, out.splice(k, 1)[0]);
   }
-  repair();
-
-  const segs = [];
-  if (hook) segs.push({ m: hook.m, stage: hook.m.stage, d: hookLen, hook: true, w: hook.w, speed: 1 });
-  picked.forEach((c, i) => {
-    const last = segs[segs.length - 1];
-    if (last && !last.hook && last.m === c.m) last.d += d[i];   // cùng clip liền nhau → một cảnh liền, không có điểm cắt
-    else segs.push({ m: c.m, stage: c.m.stage, d: d[i], speed: spd(c.m.stage) });
+  return out.map(c => c.id);
+}
+const speedOf = c => $('#tempo').checked && c.m.type === 'video' ? STAGES[c.stage].speed || 1 : 1;
+// Dựng đúng các đoạn đã chọn, đúng thứ tự
+function buildPlan(list, o, mus) {
+  const clips = clockClips(), beat = mus ? mus.beat : 0, XD = mus && mus.mood === 'chill' ? .3 : .22;
+  clips.forEach(m => m.tod = m.timeOk ? m.time.getHours() + m.time.getMinutes() / 60 : 12);
+  const tm = DoanCat.timing(list.map(c => PK.len(c) / speedOf(c)), beat);
+  const segs = list.map((c, i) => {
+    const m = c.m, img = m.type === 'image', d = tm[i].d, sp = img ? 1 : speedOf(c) * tm[i].speed, Lc = img ? d : c.b - c.a, h = Math.min(.35 * sp, Lc / 2), t = textOf(c, i);
+    return { c, m, stage: c.stage, d, b0: tm[i].b0, b1: tm[i].b0 + d, speed: sp, hook: i === 0 && hasTitle(), caption: t.user ? t.text.trim() : '', chipText: t.user ? '' : t.text,
+      pick: { s: c.a, Lc, sp, head: feat(m, c.a, c.a + h), tail: feat(m, c.a + Lc - h, c.a + Lc) } };
   });
-
-  // ===== Chọn điểm cắt: cuối cảnh trước khớp đầu cảnh sau (chuyển động, màu, độ sáng, bố cục, máy đứng yên) =====
-  const XD = mus && mus.mood === 'chill' ? .3 : .22;   // hòa tan nhanh, chỉ dùng khi khó nối
-  const mkCand = (m, st, Lc, sp, u, m0) => {
-    const e = st + Lc, h = Math.min(.35 * sp, Lc / 2);
-    return { s: st, Lc, sp, u, m0, head: feat(m, st, st + h), tail: feat(m, e - h, e), hE: nearE(m, st), tE: nearE(m, e) };
-  };
-  const candFor = sg => {
-    const m = sg.m;
-    if (m.type === 'image') return [mkCand(m, 0, sg.d, 1, m.frames[0].s + (variant ? rand() * .15 : 0), 0)];
-    const avail = m.dur - .1; let sp = sg.speed;
-    if ((sg.d + XD) * sp > avail) sp = Math.max(.5, avail / (sg.d + XD));   // clip ngắn → làm chậm cho đủ
-    const Lc = Math.min(sg.d * sp, avail), m0 = Math.min(.5 * XD * sp, Math.max(0, (avail - Lc) / 2));
-    const lo = .05 + m0, hi = m.dur - .05 - m0 - Lc, out = [];
-    const n = hi > lo ? Math.min(28, Math.ceil((hi - lo) / .12)) : 0;
-    for (let k = 0; k <= n; k++) {
-      const st = n ? lo + (hi - lo) * k / n : Math.max(0, Math.min(lo, hi)), e = st + Lc;
-      if (m._used.some(([a, b]) => st - m0 < b - .05 && e + m0 > a + .05)) continue;   // đoạn đã dùng cho hook
-      let u = winScore(m, st, Lc);
-      const Fw = feat(m, st, e); if (Fw) u -= .45 * clamp(Fw.sh * sp / SHAKE);           // tránh đoạn rung lắc
-      if (variant) { u += rand() * .15; if (lastWindows.some(p => p.m === m && st < p.e && e > p.s)) u -= .25; }
-      out.push(mkCand(m, st, Lc, sp, u, m0));
-    }
-    if (!out.length) out.push(mkCand(m, Math.max(0, Math.min(lo, hi)), Lc, sp, winScore(m, 0, Lc) - .3, m0));
-    return out;
-  };
-  const ovl = (a, b) => a.s - a.m0 < b.s + b.Lc + b.m0 - .05 && a.s + a.Lc + a.m0 > b.s - b.m0 + .05;
-  const pair = (A, a, B, b) => {
-    if (A.m === B.m && A.m.type === 'video') {
-      if (Math.abs(b.s - (a.s + a.Lc)) < .12 && Math.abs(a.sp - b.sp) < .01) return 1.2;   // nối liền mạch trong cùng một cảnh quay
-      if (ovl(a, b)) return -3;
-    }
-    let v = a.tail && b.head ? .9 * jointScore(a.tail, b.head, a.sp, b.sp).total : .4;
-    if (a.tE && b.hE && A.m !== B.m) { const sim = dot(a.tE, b.hE); if (sim > .85) v -= .15 + 4 * (sim - .85); }   // 2 khung hình gần như giống hệt
-    return v;
-  };
-  const C = segs.map(sg => sg.hook ? [mkCand(sg.m, sg.w.s, hookLen, 1, 0, 0)] : candFor(sg));
-  // Tìm tổ hợp điểm cắt tốt nhất cho cả video (quy hoạch động)
-  let sc = C[0].map(c => c.u); const bp = [];
-  for (let j = 1; j < segs.length; j++) {
-    const ns = [], nb = [];
-    C[j].forEach(c => { let best = -Infinity, bi = 0; C[j - 1].forEach((p, r) => { const v = sc[r] + pair(segs[j - 1], p, segs[j], c); if (v > best) { best = v; bi = r; } }); ns.push(best + c.u); nb.push(bi); });
-    sc = ns; bp.push(nb);
-  }
-  const pick = []; { let i = sc.indexOf(Math.max(...sc)); for (let j = segs.length - 1; j >= 0; j--) { pick[j] = C[j][i]; if (j) i = bp[j - 1][i]; } }
-  // Một clip dùng ở 2 chỗ không liền nhau: không lấy trùng đoạn
-  const clashOv = (j, c) => segs[j].m.type === 'video' && segs.some((sg, k) => Math.abs(k - j) > 1 && sg.m === segs[j].m && ovl(c, pick[k]));
-  const local = (j, c) => c.u + (j ? pair(segs[j - 1], pick[j - 1], segs[j], c) : 0) + (j < segs.length - 1 ? pair(segs[j], c, segs[j + 1], pick[j + 1]) : 0);
-  for (let g = 0; g < 3; g++) segs.forEach((sg, j) => {
-    if (sg.hook || !clashOv(j, pick[j])) return;
-    let best = null, bv = -Infinity;
-    for (const c of C[j]) if (!clashOv(j, c)) { const v = local(j, c); if (v > bv) { bv = v; best = c; } }
-    if (best) pick[j] = best;
-  });
-  // Cân bằng nhịp: điểm cắt được xê dịch ±1 beat nếu nối đẹp hơn rõ rệt
-  const minSeg = Math.max(beat || .6, .6);
-  if (beat) for (let g = 0; g < 2; g++) for (let j = 0; j < segs.length - 1; j++) {
-    const A = segs[j], B = segs[j + 1]; if (A.hook) continue;
-    const around = (ca, cb) => ca.u + cb.u + (j ? pair(segs[j - 1], pick[j - 1], A, ca) : 0) + pair(A, ca, B, cb) + (j + 2 < segs.length ? pair(B, cb, segs[j + 2], pick[j + 2]) : 0);
-    const cur = around(pick[j], pick[j + 1]); let mv = null;
-    for (const dir of [-1, 1]) {
-      const dA = A.d + dir * beat, dB = B.d - dir * beat;
-      if (dA < minSeg - 1e-6 || dB < minSeg - 1e-6) continue;
-      const CA = candFor({ ...A, d: dA }), CB = candFor({ ...B, d: dB });
-      for (const ca of CA) { if (clashOv(j, ca)) continue; for (const cb of CB) { if (clashOv(j + 1, cb)) continue; const v = around(ca, cb); if (v > cur + .05 && (!mv || v > mv.v)) mv = { v, dA, dB, CA, CB, ca, cb }; } }
-    }
-    if (mv) { A.d = mv.dA; B.d = mv.dB; C[j] = mv.CA; C[j + 1] = mv.CB; pick[j] = mv.ca; pick[j + 1] = mv.cb; }
-  }
-  let b = 0; segs.forEach((sg, j) => { sg.pick = pick[j]; sg.speed = pick[j].sp; sg.b0 = b; b += sg.d; sg.b1 = b; });
-  T = b;
+  const T = segs[segs.length - 1].b1;
 
   // Kiểu nối: khớp tốt → cắt thẳng; khó nối → hòa tan nhanh (bạn có thể đổi trên dải điểm nối)
-  let prevStage = -1; const capSeen = new Set();
   segs.forEach((sg, j) => {
-    if (!sg.hook && sg.m.caption && sg.m.caption.trim() && !capSeen.has(sg.m)) { sg.caption = sg.m.caption.trim(); capSeen.add(sg.m); }
     sg.xin = 0;
     if (j) {
       const a = segs[j - 1], p = a.pick, c = sg.pick;
@@ -885,12 +713,12 @@ function buildPlan(o, mus) {
       const big = (a.stage <= 5 && sg.stage > 5) || !!a.m.night !== !!sg.m.night;   // tới nơi / ngày sang đêm
       const q = same ? 1 : J ? J.total : null;
       const auto = same ? 'cut' : q == null ? (big ? 'fade' : 'cut') : (q < .5 || (big && q < .65)) ? 'fade' : 'cut';
-      const key = a.m.id + '>' + sg.m.id, ov = jointOv.get(key);
+      const key = a.c.id + '>' + sg.c.id, ov = jointOv.get(key);
       sg.join = { q, J, auto, type: ov || auto, key, manual: !!ov, same };
       sg.xin = sg.join.type === 'fade' ? Math.min(XD, a.d / 2, sg.d / 2) : 0;
       a.xout = sg.xin;
     }
-    sg.chip = !sg.hook && sg.stage !== prevStage; if (!sg.hook) prevStage = sg.stage;
+    sg.chip = !!sg.chipText;
     sg.timeStr = sg.m.timeOk ? hhmm(sg.m.time) : '';
   });
   segs.forEach((sg, j) => { sg.vs = j ? sg.b0 - (sg.xin || 0) / 2 : 0; sg.ve = j < segs.length - 1 ? sg.b1 + (sg.xout || 0) / 2 : T; });
@@ -911,7 +739,7 @@ function buildPlan(o, mus) {
   }
   const dated = clips.filter(m => m.timeOk).map(m => m.time).sort((a, b) => a - b)[0];
   const date = dated ? `${String(dated.getDate()).padStart(2, '0')}.${String(dated.getMonth() + 1).padStart(2, '0')}.${dated.getFullYear()}` : '';
-  return { segs, T, date, beat: beat || .5, windows: segs.map(s => ({ m: s.m, s: s.src, e: s.src + (s.ve - s.vs) * s.speed })) };
+  return { segs, T, date, beat: beat || .5 };
 }
 function gradeFor(s, o, mus) {
   if (o.grade !== 'auto') return o.grade;
@@ -1068,7 +896,7 @@ function drawOverlays(ox, t, P, o, W, H, preview = null) {
   // 1) Tiêu đề + ngày (trên cảnh hook)
   const titleText = tx.title || (isScript(TF) ? tx.place : tx.place.toUpperCase());
   const dateText = tx.date || P.date;
-  const titleEnd = segs[0] && segs[0].hook ? segs[0].b1 + .5 : 2.2;
+  const titleEnd = segs[0] ? Math.min(3, segs[0].d) : 2.2;
   if ((preview === 'intro' || (!preview && t < titleEnd + .4)) && (tx.show.title || tx.show.date)) {
     const lt = t - .15, dur = titleEnd + .25, y = { top: .24, mid: .42, bot: .64 }[tx.posTitle] * H;
     let h = 0, px = S * .15 * tx.size.title;
@@ -1084,19 +912,18 @@ function drawOverlays(ox, t, P, o, W, H, preview = null) {
   }
   // 2) Chữ giai đoạn + chữ riêng từng cảnh
   const align = tx.posChip === 'tl' ? 'left' : 'center', cx0 = align === 'left' ? S * .06 : W / 2;
-  const cy0 = tx.posChip === 'mid' ? H * .5 : H * .14, cpx = S * .052 * tx.size.chip, chipH = cpx * 1.77;
+  const cy0 = tx.posChip === 'mid' ? H * .5 : H * .14, midY = tx.posChip === 'mid', cpx = S * .052 * tx.size.chip, chipH = cpx * 1.77;
   const pvSeg = preview === 'mid' ? { stage: 7, chip: true, caption: 'Bún bò quán cô Ba 😋', b0: 0, d: 9 } : null;
   for (const s of pvSeg ? [pvSeg] : segs) {
-    if (s.hook) continue;
-    const lt = t - s.b0;
+    const lt = t - s.b0, y0 = s.hook && midY ? H * .14 : cy0;   // cảnh mở đầu đã có tiêu đề ở giữa
     const chipOn = tx.show.chip && s.chip;
     if (chipOn && (preview || (lt >= 0 && lt <= Math.min(1.9, s.d)))) {
-      drawLabel(ox, { text: tx.stageText[s.stage], font: FONT(SF, 'sub', cpx), px: cpx, color: tx.colorSub, x: cx0, y: cy0, align, style: 'pill', dot: STAGES[s.stage].c, an: an(lt, Math.min(1.9, s.d)), fx });
+      drawLabel(ox, { text: pvSeg ? tx.stageText[s.stage] : s.chipText, font: FONT(SF, 'sub', cpx), px: cpx, color: tx.colorSub, x: cx0, y: y0, align, maxW: W * (align === 'left' ? .82 : .86), style: 'pill', dot: STAGES[s.stage].c, an: an(lt, Math.min(1.9, s.d)), fx });
     }
-    const capEnd = tx.show.end ? Math.min(s.d, T - 2.6 - s.b0) : s.d;   // nhường chỗ cho dòng kết
+    const capEnd = tx.show.end && midY ? Math.min(s.d, T - 2.6 - s.b0) : s.d;   // nhường chỗ cho dòng kết
     if (tx.show.caption && s.caption && (preview || (lt >= 0 && lt <= capEnd))) {
       const kp = cpx * 1.15;
-      drawLabel(ox, { text: s.caption, font: FONT(SF, 'sub', kp), px: kp, color: tx.colorSub, x: cx0, y: cy0 + (chipOn ? chipH * .5 + kp * 1.15 : 0), align, maxW: W * (align === 'left' ? .82 : .86), an: an(lt - (chipOn ? .25 : 0), capEnd - .1), fx });
+      drawLabel(ox, { text: s.caption, font: FONT(SF, 'sub', kp), px: kp, color: tx.colorSub, x: cx0, y: y0 + (chipOn ? chipH * .5 + kp * 1.15 : 0), align, maxW: W * (align === 'left' ? .82 : .86), an: an(lt - (chipOn ? .25 : 0), capEnd - .1), fx });
     }
   }
   // 3) Góc: địa điểm · giờ quay
@@ -1123,7 +950,7 @@ function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(drawPre
 async function drawPreview() {
   if (!$('#textOpts').open) return;
   const o = opts(); await ensureFonts([o.tx.fontTitle, o.tx.fontSub]);
-  const thumbs = media.filter(m => m.ready && m.stage >= 0 && m.thumb).map(m => m.thumb);
+  const list = PK.picked(), thumbs = (list.length ? list : cuts).map(c => c.thumb);
   for (const [id, mode, k] of [['#pv1', 'intro', 0], ['#pv2', 'mid', 1]]) {
     const cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mode === 'intro' ? '#5b8fb9' : '#3d405b'); g.addColorStop(1, mode === 'intro' ? '#e9c46a' : '#81b29a');
@@ -1239,14 +1066,14 @@ async function analyzeAll() {
   if (!todo.length) return;
   if (!AI.tried) {
     status('Đang khởi động AI nhận diện cảnh…');
-    if (!(await loadAI())) $('#clipHint').textContent = '⚠️ Không tải được AI nhận diện cảnh (có thể do mất mạng ở lần đầu). App vẫn dựng theo giờ quay và độ sáng. Hãy kiểm tra nhãn từng clip, hoặc tải lại trang khi có mạng.';
+    if (!(await loadAI())) $('#clipHint').textContent = '⚠️ Không tải được AI nhận diện cảnh (có thể do mất mạng ở lần đầu). App vẫn cắt đoạn được, nhưng hãy tự kiểm tra nhãn từng đoạn, hoặc tải lại trang khi có mạng.';
   }
   for (let i = 0; i < todo.length; i++) {
     const m = todo[i];
     status(`Đang xem clip ${i + 1}/${todo.length}: ${m.file.name}`);
     try { await analyzeClip(m, p => progress((i + p) / todo.length)); }
-    catch (e) { console.warn(m.file.name, e); m.failed = true; m.stage = -1; m.ready = true; m.frames = [{ t: 0, h: 0, s: 0, mean: 0 }]; }
-    renderClips();
+    catch (e) { console.warn(m.file.name, e); m.failed = true; m.cutList = []; m.ready = true; m.frames = [{ t: 0, h: 0, s: 0, mean: 0 }]; }
+    buildCuts(); clockClips(); renderClips();
   }
 }
 async function prepareMusic(T) {
@@ -1260,37 +1087,58 @@ async function prepareMusic(T) {
   if (!music.info || music.info.T !== T) music.info = { ...analyzeMusic(music.buffer, T), T };
   return music.info;
 }
-function renderJoints(P) {
-  const box = $('#strip'); box.innerHTML = '';
-  P.segs.forEach((s, j) => {
-    if (j) {
-      const J = s.join, b = document.createElement('button');
-      const paint = () => {
-        const ov = jointOv.get(J.key), type = ov || J.auto;
-        b.className = 'jn' + (ov ? ' ov' : ''); b.textContent = type === 'fade' ? '◐' : '✂️';
-        b.style.setProperty('--q', J.q == null ? '#555' : J.q >= .68 ? '#3ecf8e' : J.q >= .5 ? '#f5c451' : '#ef6b6b');
-        const det = J.J ? ` (chuyển động ${Math.round(J.J.mot * 100)} · màu ${Math.round(J.J.col * 100)} · sáng ${Math.round(J.J.lum * 100)} · bố cục ${Math.round(J.J.comp * 100)} · ổn định ${Math.round(J.J.stab * 100)})` : '';
-        b.title = (J.same ? 'Nối liền trong cùng một cảnh quay' : J.q == null ? 'Chưa đo được độ khớp' : `Khớp ${Math.round(J.q * 100)}%${det}`) + `\nTự động: ${J.auto === 'fade' ? 'hòa tan' : 'cắt thẳng'}${ov ? ' · đang dùng: ' + (ov === 'fade' ? 'hòa tan' : 'cắt thẳng') + ' (bạn chọn)' : ''}`;
-      };
-      b.onclick = () => { if (jointOv.has(J.key)) jointOv.delete(J.key); else jointOv.set(J.key, J.auto === 'fade' ? 'cut' : 'fade'); paint(); markDirty(); };
-      paint(); box.append(b);
-    }
-    const f = s.m.frames.reduce((a, x) => x.thumb && (!a || Math.abs(x.t - s.pick.s) < Math.abs(a.t - s.pick.s)) ? x : a, null);
-    const d = document.createElement('div'); d.className = 'sg'; d.style.setProperty('--c', STAGES[s.stage].c);
-    d.innerHTML = `${f ? `<img src="${f.thumb}">` : '<div></div>'}<span>${s.hook ? '⭐' : STAGES[s.stage].e} ${s.d.toFixed(1)}s</span>`;
-    box.append(d);
-  });
-  $('#joints').classList.remove('hidden');
+/* ================= Chọn đoạn, mô tả từng đoạn ================= */
+const ALT = [
+  ['Tạm biệt nhà nha 👋', 'Đi thôi nào!', 'Bắt đầu chuyến đi ✨'], ['Xuất phát thôi 🚗', 'Ngồi yên vị rồi nè', 'Khởi hành!'], ['Đường xa mà vui', 'Nghe nhạc ngắm đường 🎶', 'Còn xíu nữa là tới'],
+  ['Hai bên đường nè 🌿', 'Nhìn ra cửa sổ là mê', 'Xanh mướt luôn'], ['Đặt chân tới nơi 📍', 'Chào nha, tụi mình tới rồi', 'Đến nơi rồi nè'], ['Phòng xinh ghê 🏨', 'Cất đồ đã nào', 'Góc nghỉ chân'],
+  ['Quẩy thôi 🎉', 'Vui quá trời', 'Đi một vòng nè'], ['Đói bụng rồi 😋', 'Ngon hết nấc', 'Măm măm thôi'], ['Đẹp nao lòng 🌅', 'Đứng ngắm hoài không chán', 'Bình yên ghê'], ['Lên đèn rồi 🌃', 'Dạo phố đêm', 'Đêm ở đây xinh ghê'],
+];
+let stale = true;                         // đã đổi lựa chọn / chữ / tuỳ chỉnh sau lần ghép gần nhất
+const pairKey = (a, b) => a.id + '>' + b.id;
+const hasTitle = () => { const x = txt(); return x.show.title && !!(x.title || x.place) || x.show.date && !!(x.date || media.some(m => m.timeOk)); };
+const pool4 = c => [txt().stageText[c.stage], ...ALT[c.stage]];
+function textOf(c, i) {   // chữ của một đoạn: bạn viết, hoặc câu gợi ý
+  if (edits.has(c.id)) return { text: edits.get(c.id), user: true };
+  if (alts.has(c.id)) return { text: pool4(c)[alts.get(c.id) % 4] };
+  if (!$('#showChip').checked || (i === 0 && hasTitle())) return { text: '' };
+  const n = PK.picked().slice(0, i).filter((x, k) => x.stage === c.stage && !(k === 0 && hasTitle())).length;   // cùng giai đoạn thì dùng câu khác
+  return { text: pool4(c)[n % 4] };
+}
+const PK = DoanCat.mount({
+  pool: $('#clips'), list: $('#chosen'),
+  media: () => media, cuts: () => cuts,
+  time: m => m.timeOk && m.time ? hhmm(m.time) : '',
+  labels: c => STAGES.map((s, i) => [i, s.e + ' ' + s.n, c.stage === i]), color: c => STAGES[c.stage].c,
+  setLabel: (c, v) => { c.stage = +v; stagePrefs.set(c.id, +v); alts.delete(c.id); markDirty(); },
+  remove: m => { if (busy) { status('Đang xử lý, đợi xong rồi hãy xoá clip.'); return false; } media.splice(media.indexOf(m), 1); URL.revokeObjectURL(m.url); buildCuts(); clockClips(); },
+  row: (c, i, prev) => {
+    const g = !stale && P && P.segs[i], u = prev && jointOv.get(pairKey(prev, c)) || 'auto', J = g && g.join;
+    return { cap: textOf(c, i).text, d: g ? g.d : PK.len(c) / speedOf(c), play: !!g && !busy, ph: i === 0 && hasTitle() ? 'Đoạn này đã có tiêu đề mở đầu. Gõ nếu muốn thêm chữ.' : '',
+      joins: prev && [['auto', 'Nối: tự động' + (J ? (J.auto === 'fade' ? ' · hòa tan' : ' · cắt thẳng') : ''), u === 'auto'], ['cut', 'Nối: cắt thẳng', u === 'cut'], ['fade', 'Nối: hòa tan', u === 'fade']],
+      info: J && J.q != null ? `Độ khớp ${Math.round(J.q * 100)}%` : '' };
+  },
+  onCap: (c, t) => { edits.set(c.id, t); markDirty(); },
+  onAlt: c => { const i = PK.picked().indexOf(c), k = alts.has(c.id) ? alts.get(c.id) : pool4(c).indexOf(textOf(c, i).text); edits.delete(c.id); alts.set(c.id, (k + 1) % 4); markDirty(); PK.renderList(); },
+  onJoin: (a, b, v) => { v === 'auto' ? jointOv.delete(pairKey(a, b)) : jointOv.set(pairKey(a, b), v); markDirty(); },
+  onPlay: i => { if (stale || !P) return; const v = $('#out'); v.currentTime = P.segs[i].b0 + .02; v.play().catch(() => {}); if (matchMedia('(max-width:900px)').matches) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  onChange: () => markDirty(),
+});
+$('#out').addEventListener('timeupdate', () => { const t = $('#out').currentTime; PK.mark(!stale && P && !$('#out').paused ? P.segs.findIndex(s => t >= s.b0 && t < s.b1) : -1); });
+function setBtns() {
+  const l = PK.picked(), n = l.length, b = $('#rebuild'), sec = !stale && P ? P.T : l.reduce((a, c) => a + PK.len(c) / speedOf(c), 0);
+  b.disabled = busy || !n; b.classList.toggle('hl', !busy && !!n && stale);
+  b.textContent = n ? `🎬 ${P && stale ? 'Ghép lại' : 'Ghép video'} · ${n} đoạn · ${sec.toFixed(1)}s` : '🎬 Ghép video';
+  $('#variant').disabled = busy || !cuts.length; $('#clearSel').disabled = busy || !n;
+  document.querySelectorAll('#chosen [data-a=play]').forEach(x => x.disabled = stale || busy || !P);
 }
 async function buildAndRender() {
   const o = opts();
-  if (!media.some(m => m.ready && m.stage >= 0)) { status('Chưa có clip nào để dựng.'); return; }
+  const list = PK.picked(); if (!list.length) return;
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { status('Trình duyệt này không xuất được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.'); return; }
-  const mus = await prepareMusic(o.T);
-  const P = buildPlan(o, mus);
-  lastWindows = P.windows; window.AutoCut.lastPlan = P; renderJoints(P);
+  const mus = await prepareMusic(Math.round(PK.total()));
+  P = buildPlan(list, o, mus); stale = false; window.AutoCut.lastPlan = P;
   const musTxt = mus ? ` · ${mus.bpm} BPM` : ' · không nhạc';
-  status(`Đang dựng ${P.T.toFixed(1)}s · ${P.segs.length} cảnh${musTxt}\nGiữ tab này mở trong lúc dựng (khoảng ${Math.ceil(P.T)} giây).`);
+  status(`Đang ghép ${P.T.toFixed(1)}s · ${P.segs.length} đoạn${musTxt}\nGiữ tab này mở trong lúc ghép (khoảng ${Math.ceil(P.T)} giây).`);
   $('#out').classList.add('hidden'); $('#dlRow').classList.add('hidden');
   const { blob, mime } = await render(P, o, mus, progress);
   progress(1);
@@ -1302,24 +1150,38 @@ async function buildAndRender() {
   const file = new File([blob], name, { type: blob.type }), sh = $('#share');
   if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.classList.remove('hidden'); sh.onclick = () => navigator.share({ files: [file] }).catch(() => {}); }
   else sh.classList.add('hidden');
-  const stages = [...new Set(P.segs.filter(s => !s.hook).map(s => STAGES[s.stage].e))].join(' → ');
+  const stages = [...new Set(P.segs.map(s => STAGES[s.stage].e))].join(' → ');
   const nf = P.segs.filter(s => s.join && s.join.type === 'fade').length;
-  status(`✅ Xong ${P.T.toFixed(1)}s · ${P.segs.length} cảnh · ${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()}${musTxt}\n${stages}\n🔗 ${P.segs.length - 1 - nf} cắt thẳng · ${nf} hòa tan`);
+  status(`✅ Xong ${P.T.toFixed(1)}s · ${P.segs.length} đoạn · ${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()}${musTxt}\n${stages}\n🔗 ${P.segs.length - 1 - nf} cắt thẳng · ${nf} hòa tan`);
 }
-async function pipeline(rebuildOnly = false) {
+function pickSuggestion() { PK.set(suggest(opts().T)); markDirty(); }
+async function pipeline() {   // phân tích → chia đoạn → gợi ý. Chưa ghép: chờ bạn bấm “Ghép video”
   if (busy) { again = true; return; }
-  busy = true; $('#rebuild').disabled = $('#variant').disabled = true; $('#rebuild').classList.remove('hl');
+  busy = true; setBtns();
   try {
-    if (!rebuildOnly) do { again = false; await analyzeAll(); } while (again);
-    await buildAndRender();
+    do { again = false; await analyzeAll(); } while (again);
+    buildCuts(); clockClips();
+    if (!PK.touched) pickSuggestion(); else { PK.render(); markDirty(); }
+    progress(0);
+    const none = media.filter(m => !cuts.some(c => c.m === m));
+    status(!media.length ? 'Chưa có video nào.' : `Có ${cuts.length} đoạn để chọn.${cuts.length ? (PK.touched ? '' : ' App đã chọn sẵn vài đoạn gợi ý.') + ' Chọn xong, sửa mô tả rồi bấm “🎬 Ghép video”.' : ''}` +
+      (none.length ? `\nKhông dùng được (mờ, tối, rung hoặc lỗi): ${none.map(m => m.name).join(', ')}` : ''));
   } catch (e) { console.error(e); status('Lỗi: ' + e.message); }
-  busy = false; $('#rebuild').disabled = $('#variant').disabled = !media.some(m => m.ready);
-  if (again) { again = false; pipeline(); }
+  busy = false; setBtns();
 }
-$('#rebuild').onclick = () => pipeline(true);
-$('#variant').onclick = () => { variant++; pipeline(true); };
+async function build() {
+  if (busy) return;
+  busy = true; setBtns();
+  try { await buildAndRender(); } catch (e) { console.error(e); stale = true; status('Lỗi: ' + e.message); }
+  busy = false; PK.renderList(); setBtns();
+  if (again) pipeline();
+}
+$('#rebuild').onclick = build;
+$('#variant').onclick = () => { if (busy || PK.touched && PK.picked().length && !confirm('Thay các đoạn bạn đang chọn bằng bộ gợi ý khác?')) return; variant++; pickSuggestion(); };
+$('#clearSel').onclick = () => PK.clear();
+PK.render(); setBtns();
 
-window.AutoCut = { media, AI, STAGES, jointOv, sig, shift1 };   // để gỡ lỗi trong Console
+window.AutoCut = { cuts, PK, edits, media, AI, STAGES, jointOv, sig, shift1 };   // để gỡ lỗi trong Console
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
